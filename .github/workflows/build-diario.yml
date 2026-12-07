@@ -1,0 +1,25 @@
+# Reconstruye la web cada noche para que los eventos pasados desaparezcan también
+# del HTML, del sitemap y del JSON-LD (en el navegador ya se ocultan solos).
+name: Build diario
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # 04:00 UTC = 05:00 en invierno y 06:00 en verano (hora de Madrid)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reconstruir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al Deploy Hook de Vercel
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::Falta el secreto VERCEL_DEPLOY_HOOK; no se reconstruye"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Reconstrucción pedida a Vercel"
