@@ -1,0 +1,12 @@
+---
+import PaginaSitio from '../../components/PaginaSitio.astro';
+import { sitios } from '../../lib/datos';
+
+export async function getStaticPaths() {
+  const lista = await sitios('comer');
+  return lista.map((sitio) => ({ params: { slug: sitio.id }, props: { sitio } }));
+}
+
+const { sitio } = Astro.props;
+---
+<PaginaSitio sitio={sitio} />

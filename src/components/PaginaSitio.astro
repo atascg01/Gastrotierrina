@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ReelFachada from './ReelFachada.astro';
+import DatosSitio from './DatosSitio.astro';
+import ApareceEn from './ApareceEn.astro';
+import MapaPapel from './MapaPapel.astro';
+import { guias, miniatura, RUTA_SECCION } from '../lib/datos';
+import { jsonLdSitio } from '../lib/jsonld';
+
+interface Props { sitio: CollectionEntry<'sitios'> }
+const { sitio } = Astro.props;
+const d = sitio.data;
+const { Content } = await render(sitio);
+const enGuias = (await guias()).filter((g) => g.data.sitios.some((r) => r.id === sitio.id));
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imagen = new URL(await miniatura(d.portada, 1200), Astro.site).href;
+const nombreSeccion = d.seccion === 'comer' ? 'Dónde comer' : 'Planes';
+const zona = d.zona === 'capital' ? 'León capital' : 'Provincia';
+const descripcion = `${d.nombre}: ${d.tipo.toLowerCase()} en ${d.lugar}${d.zona === 'provincia' ? ' (León)' : ', León'}. Reseña, qué pedir, precio y ubicación por @gastrotierrina.`;
+---
+<Base title={`${d.nombre} · ${d.tipo} en ${d.lugar}`} description={descripcion} image={d.portada} jsonLd={jsonLdSitio(d, url, imagen)}>
+  <article class="contenedor ficha">
+    <nav class="migas mono" aria-label="Migas de pan">
+      <a href={RUTA_SECCION[d.seccion]}>{nombreSeccion}</a> › <span>{zona}</span> › <span>{d.tipo}</span>
+    </nav>
+    <header class="cab">
+      <h1 class="titular">{d.nombre}</h1>
+      <p class="sub">{d.tipo} en {d.lugar} {d.volveriamos && <span class="stamp">Volveríamos</span>}</p>
+    </header>
+
+    <div class="cuerpo">
+      <div class="media">
+        {d.reel
+          ? <ReelFachada url={d.reel} poster={d.portada} etiqueta="Nuestro Reel" priority />
+          : <Image src={d.portada} alt={d.nombre} widths={[400, 800]} sizes="(min-width: 900px) 420px, 100vw" class="portada" loading="eager" fetchpriority="high" />}
+      </div>
+      <div class="texto">
+        <DatosSitio sitio={sitio} />
+        <div class="prosa"><Content /></div>
+        {d.pedir && d.pedir.length > 0 && (
+          <section class="pedir">
+            <h2>{d.seccion === 'comer' ? 'Qué pedir' : 'No te pierdas'}</h2>
+            <ul>{d.pedir.map((p) => <li>{p}</li>)}</ul>
+          </section>
+        )}
+        <MapaPapel puntos={[{ id: sitio.id, coords: d.coords as [number, number], titulo: d.nombre, color: 'granate' }]} alto={180} />
+        <ApareceEn guias={enGuias} />
+        {d.instagram && <p class="ig"><a href={d.instagram} rel="noopener">Ver la publicación original en Instagram →</a></p>}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .ficha { padding-top: 14px; }
+  .migas { color: var(--granate); }
+  .migas a { text-decoration: none; font-weight: 500; }
+  .cab { margin: 8px 0 16px; }
+  .cab h1 { font-size: clamp(2.6rem, 12vw, 5rem); }
+  .sub { margin-top: 10px; color: var(--tinta-suave); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .cuerpo { display: grid; gap: 16px; }
+  .texto { display: grid; gap: 16px; align-content: start; }
+  .portada { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radio); border: 2.5px solid var(--granate2); }
+  .prosa { font-size: 1.0625rem; color: #3a2622; }
+  .prosa :global(p + p) { margin-top: 0.9em; }
+  .pedir h2 { font: 800 1.4rem/1 var(--f-titular); letter-spacing: -0.02em; margin-bottom: 6px; }
+  .pedir ul { padding-left: 1.1em; }
+  .ig a { font-weight: 700; color: var(--granate); }
+  @media (min-width: 900px) {
+    .cuerpo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+    .media { position: sticky; top: 16px; }
+  }
+</style>

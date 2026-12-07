@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props { url: string; poster: ImageMetadata; etiqueta: string; alto?: 'alto' | 'medio'; priority?: boolean }
+const { url, poster, etiqueta, alto = 'alto', priority = false } = Astro.props;
+---
+<div class:list={['reel', `reel--${alto}`]} data-reel={url}>
+  <Image src={poster} alt="" widths={[400, 600, 800]} sizes="(min-width: 900px) 420px, 100vw" class="poster" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+  <button type="button" class="play" aria-label="Ver el Reel"><span aria-hidden="true">▶</span></button>
+  <small>{etiqueta}</small>
+</div>
+
+<script>
+  let cargado: Promise<void> | null = null;
+  const cargarEmbed = () =>
+    (cargado ??= new Promise((ok) => {
+      const s = document.createElement('script');
+      s.src = 'https://www.instagram.com/embed.js';
+      s.async = true;
+      s.onload = () => ok();
+      s.onerror = () => ok();
+      document.body.append(s);
+    }));
+
+  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((caja) => {
+    caja.querySelector('button')!.addEventListener('click', async () => {
+      const url = caja.dataset.reel!;
+      caja.classList.add('reel--abierto');
+      caja.innerHTML = `<blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14"><a href="${url}">Ver este Reel en Instagram</a></blockquote>`;
+      await cargarEmbed();
+      (window as any).instgrm?.Embeds?.process();
+    });
+  });
+</script>
+
+<style>
+  .reel { position: relative; border-radius: var(--radio); overflow: hidden; border: 2.5px solid var(--granate2); background: var(--granate2); }
+  .poster { width: 100%; object-fit: cover; }
+  .reel--alto .poster { aspect-ratio: 4 / 5; }
+  .reel--medio .poster { aspect-ratio: 1 / 1; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer; }
+  .play span {
+    width: 64px; height: 64px; border-radius: 50%; background: rgba(243, 234, 218, .94); color: var(--granate2);
+    display: grid; place-items: center; font-size: 22px; padding-left: 4px; transition: transform .15s;
+  }
+  .play:hover span, .play:focus-visible span { transform: scale(1.08); }
+  small {
+    position: absolute; left: 10px; bottom: 10px; background: var(--granate2); color: var(--crema);
+    font: 600 0.75rem/1 var(--f-texto); padding: 5px 10px; border-radius: 999px; pointer-events: none;
+  }
+  .reel--abierto { background: var(--crema); border: 0; min-height: 200px; }
+  .reel--abierto :global(blockquote) { margin: 0 auto !important; }
+</style>
