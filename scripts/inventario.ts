@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { arreglarTextoMeta } from './lib/meta-texto';
 
@@ -66,11 +66,19 @@ export function aCSV(pubs: Publicacion[]): string {
   return '\uFEFF' + [cab.join(';'), ...filas].join('\n') + '\n';
 }
 
+/** Escribe el archivo directamente (UTF-8 con BOM): redirigir con `>` en PowerShell 5.1 rompe las tildes. */
+export function escribirInventario(dir: string, salida: string): number {
+  const pubs = leerPublicaciones(dir);
+  mkdirSync(dirname(salida), { recursive: true });
+  writeFileSync(salida, aCSV(pubs), 'utf8');
+  return pubs.length;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const dir = process.argv[2];
+  const [dir, salida = 'import/inventario.csv'] = process.argv.slice(2);
   if (!dir) {
-    console.error('Uso: npx tsx scripts/inventario.ts <carpeta-exportación> > import/inventario.csv');
+    console.error('Uso: npm run inventario -- <carpeta-exportación> [import/inventario.csv]');
     process.exit(1);
   }
-  process.stdout.write(aCSV(leerPublicaciones(dir)));
+  console.log(`${escribirInventario(dir, salida)} publicaciones → ${salida}`);
 }

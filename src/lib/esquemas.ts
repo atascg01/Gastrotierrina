@@ -66,7 +66,23 @@ export const esquemaViaje = <I extends z.ZodType, R extends z.ZodType>({ image }
           foto: image().optional(),
         }),
       )
-      .min(1),
+      .min(1)
+      .superRefine((recs, ctx) => {
+        // Una recomendación a más de 300 km de la mediana del viaje casi seguro tiene lat/lng mal puestas.
+        const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+        const c = [med(recs.map((r) => r.coords[0])), med(recs.map((r) => r.coords[1]))];
+        recs.forEach((r, i) => {
+          if (distanciaKm(r.coords as [number, number], c as [number, number]) > 300) {
+            ctx.addIssue({ code: 'custom', path: [i, 'coords'], message: `"${r.nombre}" está muy lejos del resto del viaje: ¿lat y lng invertidas? (${r.coords.join(', ')})` });
+          }
+        });
+      }),
     consejos: z.array(z.string()).default([]),
     borrador: z.boolean().default(false),
   });
+
+function distanciaKm([lat1, lng1]: [number, number], [lat2, lng2]: [number, number]): number {
+  const rad = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}

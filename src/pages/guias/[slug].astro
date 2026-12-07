@@ -1,4 +1,5 @@
 ---
+import { textoSitios } from '../../lib/texto';
 import { Image } from 'astro:assets';
 import { getEntries, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -13,7 +14,7 @@ export async function getStaticPaths() {
 
 const { guia } = Astro.props;
 const g = guia.data;
-const lista = await getEntries(g.sitios);
+const lista = (await getEntries(g.sitios)).filter((s) => !(import.meta.env.PROD && s.data.borrador));
 const { Content } = await render(guia);
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imagen = new URL(await miniatura(g.portada, 1200), Astro.site).href;
@@ -39,7 +40,7 @@ const nombreSeccion = g.seccion === 'comer' ? 'Dónde comer' : 'Planes';
     <div class="cuerpo">
       <div class="lado">
         <Image src={g.portada} alt="" widths={[400, 800]} sizes="(min-width: 900px) 440px, 100vw" class="portada" loading="eager" fetchpriority="high" />
-        <MapaPapel puntos={puntos} alto={300} etiqueta={`${lista.length} sitios`} />
+        <MapaPapel puntos={puntos} alto={300} etiqueta={textoSitios(lista.length)} />
       </div>
       <div class="principal">
         <div class="prosa"><Content /></div>

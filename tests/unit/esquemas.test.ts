@@ -75,3 +75,17 @@ describe('esquemaGuia', () => {
     expect(g.safeParse({ ...guia, sitios: ['a', 'b'] }).success).toBe(true);
   });
 });
+
+describe('esquemaViaje: coordenadas', () => {
+  const v = esquemaViaje(ctx);
+  const rec = (nombre: string, coords: number[]) => ({ nombre, categoria: 'comer', coords, nota: 'n' });
+  const viaje = { destino: 'Oporto', fecha: '2026-10-01', duracion: '3 días', portada: 'x.jpg', descripcion: 'd', consejos: [] };
+  it('rechaza una recomendación con lat y lng invertidas', () => {
+    const r = v.safeParse({ ...viaje, recomendaciones: [rec('A', [41.15, -8.61]), rec('B', [41.14, -8.62]), rec('C', [-8.61, 41.15])] });
+    expect(r.success).toBe(false);
+    expect(errores(r).join()).toContain('lejos del resto');
+  });
+  it('acepta recomendaciones cercanas entre sí', () => {
+    expect(v.safeParse({ ...viaje, recomendaciones: [rec('A', [41.15, -8.61]), rec('B', [41.10, -8.65])] }).success).toBe(true);
+  });
+});

@@ -68,6 +68,10 @@ a { color: inherit; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+.saltar:focus-visible {
+  position: fixed; top: 8px; left: 8px; z-index: 1000; width: auto; height: auto; clip: auto;
+  background: var(--granate2); color: var(--crema); padding: 10px 14px; border-radius: 8px; font-weight: 700;
+}
 
 body.fondo-mostaza { background: var(--mostaza); }
 body.fondo-mostaza .titular em { color: var(--crema); }

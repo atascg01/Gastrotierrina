@@ -1,4 +1,5 @@
 ---
+import { textoSitios } from '../lib/texto';
 import type { CollectionEntry } from 'astro:content';
 import MapaPapel from './MapaPapel.astro';
 import Filtros from './Filtros.astro';
@@ -33,7 +34,7 @@ puntos.sort((a, b) => Number(b.color === 'granate') - Number(a.color === 'granat
   )}
 
   <div class="cuerpo">
-    <MapaPapel puntos={puntos} polaroids={2} etiqueta={`${lista.length} sitios`} class="mapa" />
+    <MapaPapel puntos={puntos} polaroids={2} etiqueta={textoSitios(lista.length)} class="mapa" />
     <div class="lista-sitios">
       <p class="vacio" data-vacio hidden>
         No hay sitios con estos filtros.

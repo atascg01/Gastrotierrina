@@ -16,7 +16,7 @@ const { puntos, alto = 300, polaroids = 0, etiqueta, class: clase } = Astro.prop
 ---
 <div class:list={['mapa-papel', clase]} style={`--alto:${alto}px`}>
   <div class="mapa-lienzo" data-puntos={JSON.stringify(puntos)} data-polaroids={polaroids} role="region" aria-label="Mapa"></div>
-  {etiqueta && <span class="mapa-etiqueta">{etiqueta}</span>}
+  {etiqueta && <span class="mapa-etiqueta" aria-live="polite">{etiqueta}</span>}
 </div>
 
 <script>

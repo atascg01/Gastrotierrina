@@ -24,3 +24,11 @@ test('sin scroll horizontal a 360 px', async ({ page }) => {
   const sw = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(sw).toBeLessThanOrEqual(360);
 });
+
+test('el enlace "Saltar al contenido" se ve al recibir el foco', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const box = await page.locator(':focus').boundingBox();
+  await expect(page.locator(':focus')).toHaveText('Saltar al contenido');
+  expect(box!.width).toBeGreaterThan(40);
+});

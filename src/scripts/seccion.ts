@@ -27,7 +27,7 @@ export function iniciarSeccion() {
       if (campo === 'tipo') b.hidden = !o.tipos.includes(v!) && !activo;
     }
     if (select) {
-      for (const op of select.options) if (op.value) op.hidden = !o.lugares.includes(op.value);
+      for (const op of select.options) if (op.value) op.disabled = !o.lugares.includes(op.value);
       select.value = f.lugar && o.lugares.includes(f.lugar) ? f.lugar : '';
     }
 

@@ -1,4 +1,5 @@
 ---
+import { textoSitios } from '../../lib/texto';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -59,7 +60,7 @@ const mes = v.fecha.toLocaleDateString('es-ES', { month: 'long', year: 'numeric'
     <div class="contenedor cuerpo">
       <div class="lado">
         {v.video && <section id="video"><ReelFachada url={v.video} poster={v.portada} etiqueta="El viaje en un Reel" alto="medio" /></section>}
-        <MapaPapel puntos={puntos} alto={260} etiqueta={`${puntos.length} sitios`} />
+        <MapaPapel puntos={puntos} alto={260} etiqueta={textoSitios(puntos.length)} />
       </div>
       <div class="principal">
         <div class="prosa"><Content /></div>

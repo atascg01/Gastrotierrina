@@ -19,3 +19,9 @@ test('la guía aparece en su sección', async ({ page }) => {
   await page.goto('/donde-comer/');
   await expect(page.locator('a[href="/guias/desayunos-leon/"]')).toBeVisible();
 });
+
+test('una guía no enlaza fichas en borrador', async ({ page }) => {
+  await page.goto('/guias/desayunos-leon/');
+  await expect(page.locator('a[href="/donde-comer/sitio-borrador/"]')).toHaveCount(0);
+  expect(await page.content()).not.toContain('Sitio en borrador');
+});

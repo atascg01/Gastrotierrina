@@ -49,3 +49,17 @@ describe('aCSV', () => {
     expect(csv).toContain('"a;b ""c""\nd"');
   });
 });
+
+describe('escribirInventario', () => {
+  it('escribe el CSV en UTF-8 con BOM y crea la carpeta', async () => {
+    const { mkdtempSync, readFileSync: leer } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const { escribirInventario } = await import('../../scripts/inventario');
+    const salida = join(mkdtempSync(join(tmpdir(), 'gt-')), 'import', 'inventario.csv');
+    escribirInventario(DIR, salida);
+    const bytes = leer(salida);
+    expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(bytes.toString('utf8')).toContain('cafetería Ney 🍳');
+  });
+});

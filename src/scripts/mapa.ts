@@ -1,3 +1,4 @@
+import { textoSitios } from '../lib/texto';
 import type { PuntoMapa } from '../components/MapaPapel.astro';
 
 type Estado = { ids: string[] | null };
@@ -68,6 +69,12 @@ async function montar(el: HTMLElement) {
   aplicar(estado.ids);
   window.addEventListener('gt:filtrar', (e) => aplicar((e as CustomEvent<{ ids: string[] }>).detail.ids));
 }
+
+// La etiqueta se actualiza aunque el mapa aún no se haya montado (carga perezosa).
+window.addEventListener('gt:filtrar', (e) => {
+  const n = (e as CustomEvent<{ ids: string[] }>).detail.ids.length;
+  document.querySelectorAll('[data-seccion] .mapa-etiqueta').forEach((el) => (el.textContent = textoSitios(n)));
+});
 
 export function montarMapas() {
   const lienzos = document.querySelectorAll<HTMLElement>('.mapa-lienzo:not([data-montado])');

@@ -62,3 +62,16 @@ test('sin scroll horizontal a 360 px', async ({ page }) => {
   await expect(pines(page)).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('con León capital, los pueblos quedan deshabilitados en el selector', async ({ page }) => {
+  await page.goto('/donde-comer/?zona=capital');
+  await expect(page.locator('select[data-f="lugar"] option[value="Valdevimbre"]')).toBeDisabled();
+  await expect(page.locator('select[data-f="lugar"] option[value="Centro"]')).toBeEnabled();
+});
+
+test('la etiqueta del mapa cuenta los sitios filtrados', async ({ page }) => {
+  await page.goto('/donde-comer/');
+  await expect(page.locator('.mapa-etiqueta')).toHaveText('5 sitios');
+  await page.getByRole('button', { name: 'Provincia', exact: true }).click();
+  await expect(page.locator('.mapa-etiqueta')).toHaveText('1 sitio');
+});
