@@ -82,12 +82,16 @@ const mes = v.fecha.toLocaleDateString('es-ES', { month: 'long', year: 'numeric'
             <ul>{v.consejos.map((c) => <li>{c}</li>)}</ul>
           </section>
         )}
+        <a class="cta-planifica" href="/planifica-tu-viaje/">¿Te apetece ir? <b>Te ayudo a planificarlo →</b></a>
       </div>
     </div>
   </article>
 </Base>
 
 <style>
+  .cta-planifica { display: block; margin-top: 22px; border: 2px dashed var(--granate); border-radius: var(--radio); padding: 14px 16px; color: var(--granate2); text-decoration: none; font-weight: 600; }
+  .cta-planifica b { color: var(--granate); }
+  .cta-planifica:hover { background: var(--crema); }
   .portada { position: relative; height: min(62vh, 520px); min-height: 320px; }
   .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(74, 18, 25, .88)); }

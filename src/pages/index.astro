@@ -1,7 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { sitios, guias, viajes, rutaSitio, euros } from '../lib/datos';
+import TarjetaNovedad from '../components/TarjetaNovedad.astro';
+import EntradaEvento from '../components/EntradaEvento.astro';
+import BloquePlanifica from '../components/BloquePlanifica.astro';
+import { sitios, guias, viajes, rutaSitio, euros, novedades, eventos } from '../lib/datos';
+import { hoyEnMadrid } from '../lib/agenda';
 
 const [s, g, v] = await Promise.all([sitios(), guias(), viajes()]);
 type Item = { href: string; titulo: string; meta: string; img: ImageMetadata; fecha: Date; etiqueta?: string };
@@ -13,9 +17,23 @@ const items: Item[] = [
   .sort((a, b) => b.fecha.valueOf() - a.fecha.valueOf())
   .slice(0, 6);
 const ultimoViaje = v[0];
+// La portada se genera con la fecha del build; portada.ts la rehace con la del visitante.
+const hoy = hoyEnMadrid(new Date());
+const lasNovedades = await novedades(hoy);
+const proximos = (await eventos(hoy)).slice(0, 12);
 ---
 <Base fondo="mostaza" title="Gastrotierrina" description="Dónde comer, planes y viajes en León y su provincia, contados por @gastrotierrina: reseñas con vídeo, mapa y guías.">
   <div class="contenedor">
+    {lasNovedades.length > 0 && (
+      <section class="novedades" aria-labelledby="t-novedades">
+        <h2 id="t-novedades" class="mono sub">Novedades</h2>
+        <div class="novedades-lista" data-novedades>
+          {lasNovedades.map((n, i) => <TarjetaNovedad n={n} hoy={hoy} prioridad={i === 0} oculta={i >= 3} />)}
+        </div>
+        <a class="ver-todo" href="/novedades/">Todas las novedades →</a>
+      </section>
+    )}
+
     <h1 class="titular cab">Dónde comer <em>en León</em></h1>
     <p class="entradilla">Los sitios que probamos, los planes que repetiríamos y los viajes que os contamos en Instagram, ordenados y con mapa.</p>
     <nav class="secciones" aria-label="Secciones">
@@ -24,7 +42,19 @@ const ultimoViaje = v[0];
       <a class="chip chip--outline" href="/viajes/">Viajes</a>
     </nav>
 
-    <h2 class="mono sub">Lo último</h2>
+    {proximos.length > 0 && (
+      <section class="semana" data-esta-semana aria-labelledby="t-semana">
+        <h2 id="t-semana" class="titular">Esta semana en León</h2>
+        <div class="semana-lista" data-lista>
+          {proximos.map((e, i) => <EntradaEvento evento={e} hoy={hoy} oculta={i >= 4} />)}
+        </div>
+        <a class="ver-todo" href="/agenda/">Ver toda la agenda →</a>
+      </section>
+    )}
+
+    <BloquePlanifica />
+
+    <h2 class="mono sub lo-ultimo">Lo último</h2>
     <div class="ultimas">
       {items.map((it, i) => (
         <a class="card" href={it.href}>
@@ -50,7 +80,23 @@ const ultimoViaje = v[0];
   </div>
 </Base>
 
+<script>
+  import { iniciarPortada } from '../scripts/portada';
+  iniciarPortada();
+</script>
+
 <style>
+  .novedades { padding-top: 10px; margin-bottom: 18px; }
+  .novedades-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .novedades-lista > :global(:first-child) { grid-column: 1 / -1; }
+  .novedades-lista > :global(:first-child b) { font-size: 1.5rem; }
+  .novedades-lista > :global(:first-child .resumen) { display: block; }
+  .ver-todo { display: block; text-align: right; font-weight: 700; margin-top: 10px; }
+  .semana { background: var(--crema); border-radius: var(--radio); padding: 16px 14px; margin-top: 4px; }
+  .semana[hidden] { display: none; }
+  .semana h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); color: var(--granate2); margin-bottom: 12px; }
+  .semana-lista { display: grid; gap: 9px; }
+  .lo-ultimo { margin-top: 26px; }
   .cab { font-size: clamp(3rem, 15vw, 7.5rem); padding-top: 6px; }
   .entradilla { font-size: 1.0625rem; max-width: 52ch; margin-top: 12px; }
   .secciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 26px; }
@@ -68,6 +114,10 @@ const ultimoViaje = v[0];
   .tira small { font-weight: 600; opacity: .9; }
   .ig { margin-top: 22px; font-weight: 600; }
   @media (min-width: 900px) {
+    .novedades-lista { grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 16px; }
+    .novedades-lista > :global(:first-child) { grid-column: 1; grid-row: 1 / span 2; }
+    .semana { padding: 22px 26px; }
+    .semana-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ultimas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .tira { grid-template-columns: 140px 1fr; }
     .tira-foto { width: 140px; height: 180px; }

@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ReelFachada from '../../components/ReelFachada.astro';
+import { jsonLdNoticia } from '../../lib/jsonld';
+import { fechaCorta } from '../../lib/texto';
+import { miniatura } from '../../lib/datos';
+
+export async function getStaticPaths() {
+  const todas = await getCollection('novedades', ({ data }) => !(import.meta.env.PROD && data.borrador));
+  return todas.map((n) => ({ params: { slug: n.id }, props: { n } }));
+}
+
+const { n } = Astro.props;
+const d = n.data;
+const { Content } = await render(n);
+const url = new URL(`/novedades/${n.id}/`, Astro.site).href;
+const imagen = new URL(d.portada ? await miniatura(d.portada, 1200) : '/og-default.jpg', Astro.site).href;
+---
+<Base title={d.titulo} description={d.resumen} image={d.portada} jsonLd={jsonLdNoticia(d, url, imagen)}>
+  <article class="contenedor noticia">
+    <nav class="migas mono" aria-label="Migas de pan"><a href="/">Inicio</a> / <a href="/novedades/">Novedades</a></nav>
+    <span class="sello-fecha mono">{fechaCorta(d.fecha, true)}</span>
+    <h1 class="titular">{d.titulo}</h1>
+    <p class="entradilla">{d.resumen}</p>
+    {d.portada && !d.reel && <Image src={d.portada} alt="" widths={[400, 800, 1200]} sizes="(min-width: 900px) 760px, 100vw" class="portada" loading="eager" fetchpriority="high" />}
+    {d.portada && d.reel && <ReelFachada url={d.reel} poster={d.portada} etiqueta="Reel en Instagram" alto="medio" priority />}
+    {!d.portada && d.reel && <p><a href={d.reel} rel="noopener">Ver el Reel en Instagram</a></p>}
+    <div class="cuerpo"><Content /></div>
+    {d.fuente && <p class="fuente">Fuente: <a href={d.fuente.url} rel="noopener">{d.fuente.texto}</a></p>}
+    <a class="volver" href="/novedades/">← Todas las novedades</a>
+  </article>
+</Base>
+
+<style>
+  .noticia { max-width: 760px; padding-top: 14px; }
+  .migas { color: var(--tinta-suave); }
+  .sello-fecha { display: inline-block; margin-top: 14px; border: 1.5px solid var(--granate); color: var(--granate); padding: 3px 8px; border-radius: 3px; transform: rotate(-3deg); }
+  h1 { font-size: clamp(2.2rem, 9vw, 4rem); margin: 10px 0; color: var(--granate2); }
+  .entradilla { font-size: 1.125rem; font-weight: 600; margin-bottom: 16px; }
+  .portada { width: 100%; border-radius: var(--radio); aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 16px; }
+  .cuerpo { display: grid; gap: 12px; margin-top: 16px; font-size: 1.0625rem; }
+  .fuente { margin-top: 18px; color: var(--tinta-suave); }
+  .volver { display: inline-block; margin-top: 22px; font-weight: 700; }
+</style>

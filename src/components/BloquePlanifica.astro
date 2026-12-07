@@ -1,0 +1,22 @@
+<section class="planifica" data-bloque-planifica aria-labelledby="t-planifica">
+  <span class="sello" aria-hidden="true">Graduada<br />en<br />Turismo</span>
+  <p class="mono etiqueta">¿Te vas de viaje? · Graduada en Turismo</p>
+  <h2 id="t-planifica" class="titular">Te ayudo a <em>planificar</em> tu viaje</h2>
+  <p class="texto">Vengas a León o te vayas de vacaciones, te preparo un plan a tu medida: dónde comer, qué ver y cómo organizarte.</p>
+  <a class="boton" href="/planifica-tu-viaje/">Cuéntame tu viaje →</a>
+</section>
+
+<style>
+  .planifica { position: relative; overflow: hidden; background: var(--granate); color: var(--crema); border-radius: var(--radio); padding: 20px 18px 22px; margin-top: 22px; }
+  .etiqueta { color: var(--mostaza); }
+  h2 { font-size: clamp(1.9rem, 9vw, 3rem); color: var(--crema); margin: 8px 0 10px; padding-right: 70px; }
+  h2 em { color: var(--mostaza) !important; }
+  .texto { color: #ead9c4; max-width: 46ch; padding-right: 50px; }
+  .boton { display: inline-block; margin-top: 14px; background: var(--mostaza); color: var(--granate2); font-weight: 700; text-decoration: none; padding: 11px 16px; border-radius: 999px; }
+  .boton:hover { background: var(--crema); }
+  .sello { position: absolute; right: -4px; top: 16px; width: 84px; height: 84px; border-radius: 50%; border: 2px dashed var(--mostaza); color: var(--mostaza); font: 500 0.6rem/1.25 var(--f-mono); text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; transform: rotate(12deg); }
+  @media (min-width: 900px) {
+    .planifica { padding: 30px 34px; }
+    .sello { right: 30px; top: 24px; width: 110px; height: 110px; font-size: 0.72rem; }
+  }
+</style>

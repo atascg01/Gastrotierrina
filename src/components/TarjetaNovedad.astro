@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { fechaCorta } from '../lib/texto';
+
+interface Props { n: CollectionEntry<'novedades'>; hoy: string; prioridad?: boolean; oculta?: boolean }
+const { n, hoy, prioridad = false, oculta = false } = Astro.props;
+const d = n.data;
+const iso = (x: Date) => x.toISOString().slice(0, 10);
+const hasta = d.fijadaHasta ? iso(d.fijadaHasta) : '';
+---
+<a class:list={['novedad', { 'sin-foto': !d.portada }]} href={`/novedades/${n.id}/`} data-novedad data-fecha={iso(d.fecha)} data-fijada-hasta={hasta} hidden={oculta}>
+  {hasta && <span class="fijada" data-fijada hidden={hasta < hoy}>📌 Hasta el {fechaCorta(d.fijadaHasta!)}</span>}
+  {d.portada && (
+    <Image src={d.portada} alt="" widths={[240, 400, 700]} sizes="(min-width: 900px) 600px, 100vw" class="foto" loading={prioridad ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : 'auto'} />
+  )}
+  <span class="texto">
+    <span class="mono fecha">{fechaCorta(d.fecha, true)}</span>
+    <b>{d.titulo}</b>
+    <small class="resumen">{d.resumen}</small>
+  </span>
+</a>
+
+<style>
+  .novedad { position: relative; display: flex; flex-direction: column; background: var(--crema); color: var(--granate2); border-radius: 12px; overflow: hidden; text-decoration: none; }
+  .novedad[hidden] { display: none; }
+  .foto { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .texto { display: grid; gap: 5px; padding: 9px 11px 12px; }
+  .fecha { color: var(--tinta-suave); }
+  b { font: 800 1rem/1.05 var(--f-titular); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .resumen { display: none; font-size: 0.82rem; color: var(--tinta-suave); line-height: 1.35; }
+  .sin-foto .texto { padding-top: 14px; }
+  .sin-foto b { font-size: 1.25rem; }
+  .fijada { position: absolute; z-index: 1; top: 10px; left: 10px; background: var(--granate); color: var(--crema); font: 500 0.66rem/1 var(--f-mono); padding: 5px 8px; border-radius: 4px; transform: rotate(-3deg); }
+  .sin-foto .fijada { position: static; align-self: flex-start; margin: 12px 0 0 11px; }
+  .fijada[hidden] { display: none; }
+  .fecha { display: inline-block; justify-self: start; }
+</style>

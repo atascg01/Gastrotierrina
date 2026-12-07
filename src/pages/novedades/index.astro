@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import TarjetaNovedad from '../../components/TarjetaNovedad.astro';
+import { novedades } from '../../lib/datos';
+import { hoyEnMadrid } from '../../lib/agenda';
+
+const hoy = hoyEnMadrid(new Date());
+const lista = await novedades(hoy);
+---
+<Base fondo="mostaza" title="Novedades" description="Noticias de Gastrotierrina: sorteos, el calendario de Adviento y lo que pasa en León y su provincia.">
+  <div class="contenedor">
+    <h1 class="titular cabecera-seccion">Nove<em>dades</em></h1>
+    {lista.length === 0 && <p class="vacio">Todavía no hay novedades. Mientras tanto, <a href="https://www.instagram.com/gastrotierrina/" rel="noopener">síguenos en Instagram</a>.</p>}
+    <div class="rejilla" data-novedades>
+      {lista.map((n, i) => <TarjetaNovedad n={n} hoy={hoy} prioridad={i === 0} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { ordenarNovedades } from '../../scripts/portada';
+  import { hoyEnMadrid } from '../../lib/agenda';
+  ordenarNovedades(document, hoyEnMadrid(new Date()));
+</script>
+
+<style>
+  .cabecera-seccion { font-size: clamp(2.8rem, 13vw, 5.5rem); padding-top: 4px; margin-bottom: 16px; }
+  .vacio { font-weight: 600; }
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rejilla > :global(:first-child) { grid-column: 1 / -1; }
+  .rejilla > :global(:first-child b) { font-size: 1.5rem; }
+  .rejilla :global(.resumen) { display: block; }
+  @media (min-width: 900px) {
+    .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  }
+</style>

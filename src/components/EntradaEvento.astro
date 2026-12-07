@@ -4,8 +4,8 @@ import { getEntry, render } from 'astro:content';
 import { fechasDe, rutaSitio } from '../lib/datos';
 import { etiquetaFecha } from '../lib/agenda';
 
-interface Props { evento: CollectionEntry<'eventos'>; hoy: string; nivel?: 'h3' | 'h4' }
-const { evento, hoy, nivel = 'h3' } = Astro.props;
+interface Props { evento: CollectionEntry<'eventos'>; hoy: string; nivel?: 'h3' | 'h4'; oculta?: boolean }
+const { evento, hoy, nivel = 'h3', oculta = false } = Astro.props;
 const d = evento.data;
 const fechas = fechasDe(evento);
 const etq = etiquetaFecha(fechas, hoy);
@@ -13,7 +13,7 @@ const sitio = d.sitio ? await getEntry(d.sitio) : undefined;
 const Titulo = nivel;
 const { Content } = await render(evento);
 ---
-<article class="entrada" data-evento data-fechas={JSON.stringify(fechas)} data-tipos={d.tipos.join(' ')} data-zona={d.zona}>
+<article class="entrada" data-evento data-fechas={JSON.stringify(fechas)} data-tipos={d.tipos.join(' ')} data-zona={d.zona} hidden={oculta}>
   <div class="talon">
     <b data-dia-grande class:list={{ largo: etq.grande.length > 2 }}>{etq.grande}</b>
     <span data-dia-peque>{etq.peque}</span>
