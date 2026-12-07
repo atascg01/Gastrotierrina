@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Sobre nosotros" description="Quiénes somos en Gastrotierrina, foodies de León, y cómo contactar para colaboraciones con restaurantes y marcas.">
+  <article class="contenedor texto">
+    <h1 class="titular">Sobre <em>nosotros</em></h1>
+    <!-- PENDIENTE: texto de los dueños -->
+    <p>Somos Gastrotierrina: probamos sitios de León y su provincia y os contamos los que merecen la pena. Aquí reunimos todo lo que publicamos en Instagram, ordenado y con mapa.</p>
+    <h2>Colaboraciones</h2>
+    <p>Si tienes un restaurante, un plan o una marca y quieres trabajar con nosotros, escríbenos por Instagram a <a href="https://www.instagram.com/gastrotierrina/" rel="me noopener">@gastrotierrina</a>.</p>
+  </article>
+</Base>
+
+<style>
+  .texto { max-width: 720px; padding-top: 24px; display: grid; gap: 14px; font-size: 1.0625rem; }
+  h1 { font-size: clamp(2.8rem, 12vw, 5rem); }
+  h2 { font: 800 1.5rem/1 var(--f-titular); margin-top: 10px; }
+</style>

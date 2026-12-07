@@ -1,8 +1,76 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { sitios, guias, viajes, rutaSitio, euros } from '../lib/datos';
+
+const [s, g, v] = await Promise.all([sitios(), guias(), viajes()]);
+type Item = { href: string; titulo: string; meta: string; img: ImageMetadata; fecha: Date; etiqueta?: string };
+const items: Item[] = [
+  ...s.map((x) => ({ href: rutaSitio(x), titulo: x.data.nombre, meta: `${x.data.lugar} · ${x.data.tipo}`, img: x.data.portada, fecha: x.data.fecha, etiqueta: euros(x.data.precio) })),
+  ...g.map((x) => ({ href: `/guias/${x.id}/`, titulo: x.data.titulo, meta: `Guía · ${x.data.sitios.length} sitios`, img: x.data.portada, fecha: x.data.fecha, etiqueta: 'Guía' })),
+  ...v.map((x) => ({ href: `/viajes/${x.id}/`, titulo: x.data.destino, meta: `Viaje · ${x.data.duracion}`, img: x.data.portada, fecha: x.data.fecha, etiqueta: 'Viaje' })),
+]
+  .sort((a, b) => b.fecha.valueOf() - a.fecha.valueOf())
+  .slice(0, 6);
+const ultimoViaje = v[0];
 ---
-<Base title="Gastrotierrina" description="Dónde comer, planes y viajes en León y su provincia, contados por @gastrotierrina.">
-  <section class="contenedor">
-    <h1 class="titular">Dónde comer <em>en León</em></h1>
-  </section>
+<Base fondo="mostaza" title="Gastrotierrina" description="Dónde comer, planes y viajes en León y su provincia, contados por @gastrotierrina: reseñas con vídeo, mapa y guías.">
+  <div class="contenedor">
+    <h1 class="titular cab">Dónde comer <em>en León</em></h1>
+    <p class="entradilla">Los sitios que probamos, los planes que repetiríamos y los viajes que os contamos en Instagram, ordenados y con mapa.</p>
+    <nav class="secciones" aria-label="Secciones">
+      <a class="chip" href="/donde-comer/">Dónde comer</a>
+      <a class="chip chip--outline" href="/planes/">Planes</a>
+      <a class="chip chip--outline" href="/viajes/">Viajes</a>
+    </nav>
+
+    <h2 class="mono sub">Lo último</h2>
+    <div class="ultimas">
+      {items.map((it, i) => (
+        <a class="card" href={it.href}>
+          {it.etiqueta && <span class="tag-precio etq">{it.etiqueta}</span>}
+          <Image src={it.img} alt="" widths={[240, 400, 600]} sizes="(min-width: 900px) 380px, 50vw" class="foto" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          <span class="pie"><b>{it.titulo}</b><small>{it.meta}</small></span>
+        </a>
+      ))}
+    </div>
+
+    {ultimoViaje && (
+      <a class="tira" href={`/viajes/${ultimoViaje.id}/`}>
+        <Image src={ultimoViaje.data.portada} alt="" width={180} height={240} class="tira-foto" />
+        <span>
+          <span class="mono">Último viaje · {ultimoViaje.data.duracion}</span>
+          <b class="titular">{ultimoViaje.data.destino}</b>
+          <small>Ver recomendaciones →</small>
+        </span>
+      </a>
+    )}
+
+    <p class="ig">Más en Instagram: <a href="https://www.instagram.com/gastrotierrina/" rel="me noopener">@gastrotierrina</a></p>
+  </div>
 </Base>
+
+<style>
+  .cab { font-size: clamp(3rem, 15vw, 7.5rem); padding-top: 6px; }
+  .entradilla { font-size: 1.0625rem; max-width: 52ch; margin-top: 12px; }
+  .secciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 26px; }
+  .sub { color: var(--granate); margin-bottom: 8px; }
+  .ultimas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .etq { position: absolute; top: 9px; left: 9px; z-index: 1; }
+  .pie { display: grid; gap: 2px; padding: 8px 10px 12px; }
+  .pie b { font: 800 1.05rem/1.05 var(--f-titular); letter-spacing: -.02em; }
+  .pie small { font-size: .75rem; color: var(--tinta-suave); }
+  .tira { margin-top: 18px; display: grid; grid-template-columns: 90px 1fr; gap: 14px; align-items: center; background: var(--granate); color: var(--crema); border-radius: var(--radio); padding: 14px; text-decoration: none; }
+  .tira-foto { width: 90px; height: 120px; object-fit: cover; border-radius: 10px; }
+  .tira > span { display: grid; gap: 6px; }
+  .tira b { font-size: 2rem; }
+  .tira small { font-weight: 600; opacity: .9; }
+  .ig { margin-top: 22px; font-weight: 600; }
+  @media (min-width: 900px) {
+    .ultimas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .tira { grid-template-columns: 140px 1fr; }
+    .tira-foto { width: 140px; height: 180px; }
+    .tira b { font-size: 3rem; }
+  }
+</style>
