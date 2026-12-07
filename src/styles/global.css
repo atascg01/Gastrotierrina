@@ -28,7 +28,8 @@ a { color: inherit; }
   text-transform: uppercase;
   letter-spacing: -0.045em;
   line-height: 0.88;
-  hyphens: auto;
+  hyphens: manual;
+  text-wrap: balance;
 }
 .titular em { font-style: normal; color: var(--crema); }
 
