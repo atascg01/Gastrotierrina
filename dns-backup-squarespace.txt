@@ -1,0 +1,13 @@
+DNS gastrotierrina.com (copia de Squarespace, 2026-12-07)
+A      @      198.185.159.144
+A      @      198.185.159.145
+A      @      198.49.23.144
+A      @      198.49.23.145
+CNAME  www    ext-sq.squarespace.com
+MX     @      mx.zoho.eu   (10)
+MX     @      mx2.zoho.eu  (20)
+MX     @      mx3.zoho.eu  (50)
+TXT    @      v=spf1 include:zohomail.eu ~all
+TXT    @      zoho-verification=zb72029964.zmverify.zoho.eu
+TXT    zmail._domainkey  v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCj0dEGCRrF2ScpiakB2UJafk50GjEem5WqbLo+xMM++/YtmPl+RanTXgNopPwT58N4UaLY/jJ/uDfEnEy0tl/3MEC2Ty7LxK2FtAOvSzJh1E9wLCrJFaK3u4UitAOHa01Y96wLQEBWQ3AVmosiuZGgJHyfO0qLPeiNcxbcKWQGOwIDAQAB
+(CNAME _domainconnect -> _domainconnect.domains.squarespace.com : solo Squarespace, no hace falta)

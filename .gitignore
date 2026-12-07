@@ -1,0 +1,7 @@
+.superpowers/
+instagram-export/
+node_modules/
+dist/
+.astro/
+.vercel/
+.env*
