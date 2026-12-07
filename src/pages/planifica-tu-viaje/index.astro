@@ -18,7 +18,7 @@ const GUSTOS = ['Comer bien', 'Cultura', 'Naturaleza', 'Con niños', 'Fiesta', '
       <h1 class="titular">Te ayudo a planificar <em>tu viaje</em></h1>
       <p class="intro">Soy graduada en Turismo y me encanta organizar viajes. Cuéntame qué te gusta y te preparo un plan a tu medida, tanto si vienes a León como si te vas de vacaciones.</p>
       <div class="yo">
-        <Image src={logo} alt="Logo de Gastrotierrina" width={64} height={64} class="avatar" />
+        <Image src={logo} alt="Logo de Gastrotierrina" width={64} height={64} densities={[1, 2]} class="avatar" />
         <p><b>Gastrotierrina</b><br />Graduada en Turismo · Foodie leonesa</p>
       </div>
     </div>
@@ -98,7 +98,8 @@ const GUSTOS = ['Comer bien', 'Cultura', 'Naturaleza', 'Con niños', 'Fiesta', '
   .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--crema); border: 2px solid var(--mostaza); }
   .cuerpo { max-width: 720px; padding-top: 22px; }
   form { display: grid; gap: 14px; }
-  .campo { display: grid; gap: 6px; border: 0; min-width: 0; }
+  .campo { display: grid; gap: 6px; border: 0; min-width: 0; margin: 0; padding: 0; }
+  legend { margin-bottom: 6px; }
   .campo[hidden] { display: none; }
   label, legend { font-weight: 700; font-size: 0.875rem; padding: 0; }
   input[type='text'], input[type='email'], input[type='number'], textarea {

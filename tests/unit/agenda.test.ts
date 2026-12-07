@@ -32,8 +32,10 @@ describe('grupo (hoy = lunes 2026-12-07)', () => {
 
 describe('etiquetaFecha', () => {
   it('un día', () => expect(etiquetaFecha(dia('2026-12-23'), '2026-12-07')).toEqual({ grande: '23', peque: 'mié' }));
-  it('rango mismo mes', () => expect(etiquetaFecha(rango('2026-12-04', '2026-12-31'), '2026-12-07')).toEqual({ grande: '4–31', peque: 'dic' }));
+  it('rango mismo mes', () => expect(etiquetaFecha(rango('2026-12-04', '2026-12-31'), '2026-12-01')).toEqual({ grande: '4–31', peque: 'dic' }));
   it('rango entre meses', () => expect(etiquetaFecha(rango('2026-12-25', '2027-01-01'), '2026-12-07')).toEqual({ grande: '25–1', peque: 'dic–ene' }));
+  it('rango ya empezado: "hasta" y el último día', () => expect(etiquetaFecha(rango('2026-12-05', '2027-01-05'), '2026-12-07')).toEqual({ grande: '5', peque: 'hasta ene' }));
+  it('rango que empieza hoy sigue mostrando el rango', () => expect(etiquetaFecha(rango('2026-12-07', '2026-12-09'), '2026-12-07')).toEqual({ grande: '7–9', peque: 'dic' }));
   it('sueltas usa el próximo', () => expect(etiquetaFecha({ sueltas: ['2026-12-07', '2026-12-12'] }, '2026-12-08')).toEqual({ grande: '12', peque: 'sáb' }));
 });
 
@@ -46,6 +48,14 @@ describe('ordenarPorProximo', () => {
       { t: 'Pista', f: rango('2026-12-04', '2027-01-31') },
     ];
     expect(ordenarPorProximo(xs, (x) => x.f, (x) => x.t, '2026-12-07').map((x) => x.t)).toEqual(['Pista', 'A', 'B']);
+  });
+  it('el mismo día, lo que pasa ese día va antes que lo que dura semanas', () => {
+    const xs = [
+      { t: 'A mercado', f: rango('2026-12-04', '2027-01-06') },
+      { t: 'Z videomapping', f: { sueltas: ['2026-12-07', '2026-12-12'] } as Fechas },
+      { t: 'M concierto', f: dia('2026-12-07') },
+    ];
+    expect(ordenarPorProximo(xs, (x) => x.f, (x) => x.t, '2026-12-07').map((x) => x.t)).toEqual(['M concierto', 'Z videomapping', 'A mercado']);
   });
 });
 

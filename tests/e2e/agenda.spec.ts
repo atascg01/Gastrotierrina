@@ -35,11 +35,18 @@ test('el día suelto muestra el próximo', async ({ page }) => {
   await expect(v.locator('[data-dia-peque]')).toHaveText('vie');
 });
 
-test('el rango muestra 1–31 / jun–jul en la pista de hielo', async ({ page }) => {
+test('un rango ya empezado muestra "hasta" y su último día', async ({ page }) => {
   await abrir(page);
   const p = entrada(page, 'Pista de hielo');
-  await expect(p.locator('[data-dia-grande]')).toHaveText('1–31');
-  await expect(p.locator('[data-dia-peque]')).toHaveText('jun–jul');
+  await expect(p.locator('[data-dia-grande]')).toHaveText('31');
+  await expect(p.locator('[data-dia-peque]')).toHaveText('hasta jul');
+});
+
+test('un rango futuro muestra el rango entre meses', async ({ page }) => {
+  await abrir(page);
+  const g = entrada(page, 'Gala de magia');
+  await expect(g.locator('[data-dia-grande]')).toHaveText('25–1');
+  await expect(g.locator('[data-dia-peque]')).toHaveText('jun–jul');
 });
 
 test('filtrar por Magia deja solo la gala y pone ?tipo=magia en la URL', async ({ page }) => {

@@ -43,11 +43,14 @@ export function grupo(f: Fechas, hoy: string): Grupo {
   return 'despues';
 }
 
+const esRango = (f: Fechas) => !('sueltas' in f) && f.inicio !== f.fin;
+
 export function ordenarPorProximo<T>(xs: T[], fechas: (x: T) => Fechas, titulo: (x: T) => string, hoy: string): T[] {
   return xs
     .map((x) => ({ x, p: proximoDia(fechas(x), hoy) }))
     .filter((o): o is { x: T; p: string } => o.p !== null)
-    .sort((a, b) => a.p.localeCompare(b.p) || titulo(a.x).localeCompare(titulo(b.x), 'es'))
+    // A igual día, lo que pasa ese día concreto va antes que lo que dura semanas.
+    .sort((a, b) => a.p.localeCompare(b.p) || Number(esRango(fechas(a.x))) - Number(esRango(fechas(b.x))) || titulo(a.x).localeCompare(titulo(b.x), 'es'))
     .map((o) => o.x);
 }
 
@@ -58,6 +61,7 @@ export function etiquetaFecha(f: Fechas, hoy: string): { grande: string; peque: 
     const d = 'sueltas' in f ? (proximoDia(f, hoy) ?? ultimoDia(f)) : f.inicio;
     return { grande: dia(d), peque: DIAS[aDate(d).getUTCDay()] };
   }
+  if (f.inicio < hoy) return { grande: dia(f.fin), peque: `hasta ${mes(f.fin)}` };
   const mismoMes = f.inicio.slice(0, 7) === f.fin.slice(0, 7);
   return {
     grande: `${dia(f.inicio)}–${dia(f.fin)}`,

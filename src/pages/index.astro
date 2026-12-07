@@ -54,16 +54,20 @@ const proximos = (await eventos(hoy)).slice(0, 12);
 
     <BloquePlanifica />
 
-    <h2 class="mono sub lo-ultimo">Lo último</h2>
-    <div class="ultimas">
-      {items.map((it, i) => (
-        <a class="card" href={it.href}>
-          {it.etiqueta && <span class="tag-precio etq">{it.etiqueta}</span>}
-          <Image src={it.img} alt="" widths={[240, 400, 600]} sizes="(min-width: 900px) 380px, 50vw" class="foto" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-          <span class="pie"><b>{it.titulo}</b><small>{it.meta}</small></span>
-        </a>
-      ))}
-    </div>
+    {items.length > 0 && (
+      <>
+      <h2 class="mono sub lo-ultimo">Lo último</h2>
+      <div class="ultimas">
+        {items.map((it, i) => (
+          <a class="card" href={it.href}>
+            {it.etiqueta && <span class="tag-precio etq">{it.etiqueta}</span>}
+            <Image src={it.img} alt="" widths={[240, 400, 600]} sizes="(min-width: 900px) 380px, 50vw" class="foto" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+            <span class="pie"><b>{it.titulo}</b><small>{it.meta}</small></span>
+          </a>
+        ))}
+      </div>
+      </>
+    )}
 
     {ultimoViaje && (
       <a class="tira" href={`/viajes/${ultimoViaje.id}/`}>
