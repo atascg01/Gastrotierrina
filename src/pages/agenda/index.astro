@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntradaEvento from '../../components/EntradaEvento.astro';
+import { eventos, fechasDe } from '../../lib/datos';
+import { grupo, hoyEnMadrid, proximoDia, ultimoDia, type Grupo } from '../../lib/agenda';
+import { TIPOS_EVENTO, type TipoEvento } from '../../lib/esquemas';
+import { jsonLdAgenda } from '../../lib/jsonld';
+
+// Lo que se ve sin JavaScript es la agenda del día del build; el script la rehace con la fecha del visitante.
+const hoy = hoyEnMadrid(new Date());
+const lista = await eventos(hoy);
+const GRUPOS: { id: Grupo; titulo: string }[] = [
+  { id: 'hoy', titulo: 'Hoy' },
+  { id: 'semana', titulo: 'Esta semana' },
+  { id: 'mes', titulo: 'Este mes' },
+  { id: 'despues', titulo: 'Más adelante' },
+];
+const porGrupo = (g: Grupo) => lista.filter((e) => grupo(fechasDe(e), hoy) === g);
+const tipos = (Object.keys(TIPOS_EVENTO) as TipoEvento[]).filter((t) => lista.some((e) => e.data.tipos.includes(t)));
+const hayProvincia = lista.some((e) => e.data.zona === 'provincia');
+const url = new URL('/agenda/', Astro.site).href;
+const jsonLd = jsonLdAgenda(
+  lista.map((e) => {
+    const f = fechasDe(e);
+    return {
+      titulo: e.data.titulo, inicio: proximoDia(f, hoy)!, fin: ultimoDia(f), lugar: e.data.lugar,
+      municipio: e.data.municipio, gratis: e.data.gratis, enlace: e.data.enlace, url,
+    };
+  }),
+);
+---
+<Base
+  fondo="mostaza"
+  title="Agenda: qué hacer en León"
+  description="Agenda de planes y eventos en León y su provincia: cenas, conciertos, magia, Navidad y planes con niños, actualizada por Gastrotierrina."
+  jsonLd={jsonLd}
+>
+  <div class="contenedor" data-agenda>
+    <h1 class="titular cabecera-seccion">Qué hacer <em>en León</em></h1>
+    {lista.length > 0 && (
+      <div class="chips" role="group" aria-label="Filtrar la agenda">
+        <button type="button" class="chip" data-tipo="" aria-pressed="true">Todo</button>
+        {tipos.map((t) => <button type="button" class="chip chip--outline" data-tipo={t} aria-pressed="false">{TIPOS_EVENTO[t]}</button>)}
+        {hayProvincia && <button type="button" class="chip chip--outline" data-zona="provincia" aria-pressed="false">Provincia</button>}
+      </div>
+    )}
+
+    <div class="hoja">
+      {GRUPOS.map(({ id, titulo }) => {
+        const es = porGrupo(id);
+        return (
+          <section data-grupo={id} hidden={es.length === 0} aria-label={titulo}>
+            <h2 class="mono grupo">{titulo}</h2>
+            <div class="lista" data-lista>
+              {es.map((e) => <EntradaEvento evento={e} hoy={hoy} />)}
+            </div>
+          </section>
+        );
+      })}
+      <p class="vacio" data-vacio hidden={lista.length > 0}>
+        Ahora mismo no tenemos planes apuntados; <a href="https://www.instagram.com/gastrotierrina/" rel="noopener">síguenos en Instagram</a>.
+      </p>
+      <p class="vacio" data-sin-filtro hidden>No hay planes de este tipo ahora mismo.</p>
+      <p class="mono aviso">Confirma horarios y precios en la web de cada evento.</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { iniciarAgenda } from '../../scripts/agenda';
+  iniciarAgenda();
+</script>
+
+<style>
+  .cabecera-seccion { font-size: clamp(2.8rem, 13vw, 5.5rem); padding-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+  .hoja { background: var(--crema); border-radius: var(--radio); padding: 4px 14px 18px; }
+  section[hidden], .vacio[hidden] { display: none; }
+  .grupo { display: flex; align-items: center; gap: 8px; color: var(--granate); margin: 18px 0 9px; }
+  .grupo::after { content: ''; flex: 1; border-top: 1.5px solid #d5c3a6; }
+  .lista { display: grid; gap: 9px; }
+  .vacio { font-weight: 600; padding: 18px 0 4px; }
+  .aviso { color: var(--tinta-suave); margin-top: 18px; text-transform: none; }
+  @media (min-width: 900px) {
+    .hoja { padding: 8px 28px 26px; }
+    .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+</style>

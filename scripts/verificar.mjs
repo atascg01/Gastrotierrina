@@ -2,7 +2,7 @@
 // los tests no dependan del contenido real; al final valida también el build real.
 import { execSync } from 'node:child_process';
 
-const fx = { ...process.env, GT_CONTENIDO: './tests/fixtures/contenido' };
+const fx = { ...process.env, GT_CONTENIDO: './tests/fixtures/contenido', PUBLIC_WEB3FORMS_KEY: 'clave-de-prueba' };
 const paso = (titulo, cmd, env = process.env) => {
   console.log(`\n▶ ${titulo}`);
   execSync(cmd, { stdio: 'inherit', env });

@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntry, render } from 'astro:content';
+import { fechasDe, rutaSitio } from '../lib/datos';
+import { etiquetaFecha } from '../lib/agenda';
+
+interface Props { evento: CollectionEntry<'eventos'>; hoy: string; nivel?: 'h3' | 'h4' }
+const { evento, hoy, nivel = 'h3' } = Astro.props;
+const d = evento.data;
+const fechas = fechasDe(evento);
+const etq = etiquetaFecha(fechas, hoy);
+const sitio = d.sitio ? await getEntry(d.sitio) : undefined;
+const Titulo = nivel;
+const { Content } = await render(evento);
+---
+<article class="entrada" data-evento data-fechas={JSON.stringify(fechas)} data-tipos={d.tipos.join(' ')} data-zona={d.zona}>
+  <div class="talon">
+    <b data-dia-grande class:list={{ largo: etq.grande.length > 2 }}>{etq.grande}</b>
+    <span data-dia-peque>{etq.peque}</span>
+  </div>
+  <div class="cuerpo">
+    <Titulo class="titulo">{d.titulo}</Titulo>
+    <p class="donde">
+      {d.lugar}{d.zona === 'provincia' && ` · ${d.municipio}`}{d.hora && ` · ${d.hora}`}
+    </p>
+    {evento.body?.trim() && <div class="nota"><Content /></div>}
+    <p class="acciones">
+      {d.gratis ? <span class="precio gratis">GRATIS</span> : d.precio && <span class="precio">{d.precio}</span>}
+      <a href={d.enlace} rel="noopener" class="enlace">Entradas / más info</a>
+      {sitio && <a href={rutaSitio(sitio)} class="enlace">Ver ficha</a>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .entrada { display: grid; grid-template-columns: 62px 1fr; background: #fff8ec; border: 2px solid var(--granate2); border-radius: 10px; overflow: hidden; color: var(--granate2); }
+  .entrada[hidden] { display: none; }
+  .talon { background: var(--granate); color: var(--crema); text-align: center; padding: 10px 2px; border-right: 2px dashed var(--crema); display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .talon b { font: 800 1.6rem/0.9 var(--f-titular); letter-spacing: -0.03em; }
+  .talon b.largo { font-size: 1.05rem; }
+  .talon span { font: 500 0.625rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cuerpo { padding: 9px 12px 10px; min-width: 0; }
+  .titulo { font: 800 1.05rem/1.08 var(--f-titular); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .donde { font-size: 0.78rem; color: var(--tinta-suave); margin-top: 3px; }
+  .nota { font-size: 0.82rem; margin-top: 5px; }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 7px; }
+  .precio { font: 500 0.68rem/1 var(--f-mono); background: var(--mostaza); color: var(--granate2); padding: 4px 7px; border-radius: 3px; }
+  .gratis { background: #2f6b3c; color: #fff; }
+  .enlace { font-size: 0.8rem; font-weight: 700; color: var(--granate); padding-block: 4px; }
+</style>

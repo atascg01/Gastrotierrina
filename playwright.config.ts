@@ -9,6 +9,6 @@ export default defineConfig({
     port: 4321,
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { GT_CONTENIDO: './tests/fixtures/contenido' },
+    env: { GT_CONTENIDO: './tests/fixtures/contenido', PUBLIC_WEB3FORMS_KEY: 'clave-de-prueba' },
   },
 });

@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/", "http://localhost/donde-comer/pangea/", "http://localhost/viajes/torre-paladium/"],
+      "url": ["http://localhost/", "http://localhost/donde-comer/pangea/", "http://localhost/viajes/torre-paladium/", "http://localhost/agenda/"],
       "numberOfRuns": 1,
       "settings": { "chromeFlags": "--headless=new" }
     },

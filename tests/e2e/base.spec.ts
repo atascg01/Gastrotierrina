@@ -11,7 +11,7 @@ test('la cabecera tiene logo, secciones y fondo mostaza', async ({ page }) => {
   await page.goto('/');
   const header = page.locator('header');
   await expect(header).toContainText('gastrotierrina');
-  for (const t of ['Dónde comer', 'Planes', 'Viajes']) {
+  for (const t of ['Dónde comer', 'Planes', 'Agenda', 'Viajes']) {
     await expect(header.getByRole('link', { name: t })).toBeVisible();
   }
   const bg = await header.evaluate((el) => getComputedStyle(el).backgroundColor);
