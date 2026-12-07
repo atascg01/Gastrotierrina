@@ -10,7 +10,7 @@ coords: [42.5985, -5.5703]
 horario: L–D · 8:00–20:00
 pedir: [Bollería del día, Café de especialidad]
 reel: https://www.instagram.com/reel/PRUEBA1/
-portada: ../../assets/contenido/prueba-v2_2.jpg
+portada: ../img/prueba-v2_2.jpg
 volveriamos: true
 fecha: 2026-11-30
 ---

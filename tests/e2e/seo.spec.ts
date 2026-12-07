@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
 
-async function rutasDelSitemap(request): Promise<string[]> {
+async function rutasDelSitemap(request: APIRequestContext): Promise<string[]> {
   const idx = await (await request.get('/sitemap-index.xml')).text();
   const mapas = [...idx.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
   const rutas: string[] = [];

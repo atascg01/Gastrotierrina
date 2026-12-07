@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
 
-const tarjetas = (page) => page.locator('[data-sitio]:visible');
-const pines = (page) => page.locator('.gt-pin');
+const tarjetas = (page: Page) => page.locator('[data-sitio]:visible');
+const pines = (page: Page) => page.locator('.gt-pin');
 
 test('Dónde comer lista las 5 fichas de comer con su chincheta', async ({ page }) => {
   await page.goto('/donde-comer/');

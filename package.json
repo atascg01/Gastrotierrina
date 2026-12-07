@@ -12,7 +12,10 @@
     "astro": "astro",
     "test": "vitest run",
     "e2e": "playwright test",
-    "check": "astro check"
+    "check": "astro check",
+    "verificar": "node scripts/verificar.mjs",
+    "inventario": "tsx scripts/inventario.ts",
+    "capturas": "tsx scripts/capturas.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

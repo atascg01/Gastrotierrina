@@ -1,13 +1,13 @@
 import { z } from 'astro/zod';
 import { CAJA_LEON_CAPITAL, CAJA_PROVINCIA_LEON, dentroDeCaja } from './zonas';
 
-type Ctx = { image: () => z.ZodType; sitioRef: z.ZodType };
+type Ctx<I extends z.ZodType, R extends z.ZodType> = { image: () => I; sitioRef: R };
 
 const coords = z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)]);
-const urlInstagram = z.string().url().regex(/^https:\/\/(www\.)?instagram\.com\//, 'Debe ser un enlace de instagram.com');
+const urlInstagram = z.url().regex(/^https:\/\/(www\.)?instagram\.com\//, 'Debe ser un enlace de instagram.com');
 const fecha = z.coerce.date();
 
-export const esquemaSitio = ({ image }: Ctx) =>
+export const esquemaSitio = <I extends z.ZodType, R extends z.ZodType>({ image }: Ctx<I, R>) =>
   z
     .object({
       nombre: z.string().min(1),
@@ -37,7 +37,7 @@ export const esquemaSitio = ({ image }: Ctx) =>
       }
     });
 
-export const esquemaGuia = ({ image, sitioRef }: Ctx) =>
+export const esquemaGuia = <I extends z.ZodType, R extends z.ZodType>({ image, sitioRef }: Ctx<I, R>) =>
   z.object({
     titulo: z.string().min(1),
     seccion: z.enum(['comer', 'plan']),
@@ -48,7 +48,7 @@ export const esquemaGuia = ({ image, sitioRef }: Ctx) =>
     borrador: z.boolean().default(false),
   });
 
-export const esquemaViaje = ({ image }: Ctx) =>
+export const esquemaViaje = <I extends z.ZodType, R extends z.ZodType>({ image }: Ctx<I, R>) =>
   z.object({
     destino: z.string().min(1),
     fecha,

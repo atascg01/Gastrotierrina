@@ -4,18 +4,21 @@ import { existsSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { esquemaSitio, esquemaGuia, esquemaViaje } from './lib/esquemas';
 
+/** Las pruebas construyen la web con tests/fixtures/contenido (GT_CONTENIDO); producción usa src/content. */
+const BASE = process.env.GT_CONTENIDO ?? './src/content';
+
 const sitios = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/sitios' }),
+  loader: glob({ pattern: '**/*.md', base: `${BASE}/sitios` }),
   schema: ({ image }) => esquemaSitio({ image, sitioRef: reference('sitios') }),
 });
 
 const guias = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/guias' }),
+  loader: glob({ pattern: '**/*.md', base: `${BASE}/guias` }),
   schema: ({ image }) => esquemaGuia({ image, sitioRef: sitioExistente() }),
 });
 
 const viajes = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/viajes' }),
+  loader: glob({ pattern: '**/*.md', base: `${BASE}/viajes` }),
   schema: ({ image }) => esquemaViaje({ image, sitioRef: reference('sitios') }),
 });
 
@@ -23,8 +26,8 @@ const viajes = defineCollection({
 const sitioExistente = () =>
   z
     .string()
-    .refine((slug) => existsSync(`./src/content/sitios/${slug}.md`), {
-      message: 'No existe ninguna ficha con ese slug en src/content/sitios/',
+    .refine((slug) => existsSync(`${BASE}/sitios/${slug}.md`), {
+      message: `No existe ninguna ficha con ese slug en ${BASE}/sitios/`,
     })
     .pipe(reference('sitios'));
 
