@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
 ---
 <footer class="pie">
   <div class="contenedor fila">
+    <Image src={logo} alt="Logo de Gastrotierrina: un león sonriente, Foodies leoneses" width={96} height={96} class="sello" />
     <p class="logo">gastrotierrina</p>
     <p>Foodies de León · Dónde comer en León</p>
     <ul>
@@ -14,6 +17,7 @@
 <style>
   .pie { background: var(--granate2); color: var(--crema); margin-top: 64px; padding-block: 32px 40px; }
   .fila { display: grid; gap: 8px; }
+  .sello { width: 96px; height: 96px; margin-bottom: 6px; }
   .logo { font: 800 1.5rem/1 var(--f-titular); letter-spacing: -0.03em; color: var(--mostaza); }
   ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
   a { font-weight: 600; }
