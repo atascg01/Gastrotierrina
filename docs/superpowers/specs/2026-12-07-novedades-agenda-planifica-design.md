@@ -1,6 +1,6 @@
 # Novedades, Agenda y "Te ayudo a planificar tu viaje": diseño
 
-Fecha: 2026-12-07 · Estado: pendiente de revisión · Amplía [el diseño del blog](2026-12-07-blog-gastrotierrina-design.md)
+Fecha: 2026-12-07 · Estado: aprobado · Amplía [el diseño del blog](2026-12-07-blog-gastrotierrina-design.md)
 
 ## 1. Objetivo
 
@@ -224,10 +224,10 @@ Son funciones puras que reciben `hoy` como parámetro, para poder probarlas. "Ho
 
 Página propia de cada evento, calendario descargable (.ics), suscripción por email, envío automático de eventos por parte de los locales, precio del servicio, pago online y respuesta automática a quien envía el formulario.
 
-## 11. Lo que tiene que hacer la dueña
+## 11. Decisiones de la dueña (2026-12-07)
 
-1. Crear la *access key* en web3forms.com con gastrotierrina@gmail.com y pasármela (o ponerla en Vercel como `PUBLIC_WEB3FORMS_KEY`).
-2. Contarme en qué consiste el calendario de Adviento.
-3. Revisar el texto de presentación y, si quiere, mandar una foto.
-4. Rellenar los datos de responsable en Privacidad.
-5. Cuando Vercel esté montado, crear el Deploy Hook y guardarlo en GitHub como secreto `VERCEL_DEPLOY_HOOK` (la guío paso a paso).
+- Clave de Web3Forms creada y guardada en `.env` (pendiente de añadir a Vercel).
+- **Calendario de Adviento:** serie de 24 sorteos en los días previos a Navidad, con la participación de muchos comercios y establecimientos de León.
+- **Foto:** no; se usa el logo en la página de planifica.
+- **Privacidad:** responsable Belén Álvarez Iglesias (autónoma), contacto gastrotierrina@gmail.com. Sin `<!-- PENDIENTE -->`.
+- Pendiente: Deploy Hook de Vercel como secreto `VERCEL_DEPLOY_HOOK` cuando Vercel esté montado.
