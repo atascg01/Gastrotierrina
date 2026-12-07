@@ -44,8 +44,11 @@ export function iniciarPlanifica() {
     boton.disabled = true;
     const texto = boton.textContent;
     boton.textContent = 'Enviando…';
+    // Si Web3Forms no contesta en 15 s, se aborta y se ofrece el email.
+    const ctrl = new AbortController();
+    const reloj = setTimeout(() => ctrl.abort(), 15_000);
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: ctrl.signal });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success !== true) throw new Error('envío fallido');
       ok.textContent = `¡Recibido! Te escribo a ${email} en unos días.`;
@@ -55,6 +58,7 @@ export function iniciarPlanifica() {
     } catch {
       error.hidden = false;
     } finally {
+      clearTimeout(reloj);
       boton.disabled = false;
       boton.textContent = texto;
     }

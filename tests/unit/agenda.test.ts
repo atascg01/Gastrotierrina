@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hoyEnMadrid, proximoDia, vigente, grupo, etiquetaFecha, ordenarPorProximo, novedadesOrdenadas, type Fechas } from '../../src/lib/agenda';
+import { hoyEnMadrid, proximoDia, vigente, grupo, etiquetaFecha, ordenarPorProximo, novedadesOrdenadas, paraPortada, type Fechas } from '../../src/lib/agenda';
 
 const dia = (d: string): Fechas => ({ inicio: d, fin: d });
 const rango = (inicio: string, fin: string): Fechas => ({ inicio, fin });
@@ -68,4 +68,18 @@ describe('novedadesOrdenadas', () => {
   const ord = (hoy: string) => novedadesOrdenadas(xs, (x) => x.fecha, (x) => x.fijadaHasta, hoy).map((x) => x.id);
   it('la fijada va primero mientras dura (incluido el último día)', () => expect(ord('2026-12-24')).toEqual(['adviento', 'nueva', 'vieja']));
   it('al caducar vuelve a su sitio por fecha', () => expect(ord('2026-12-25')).toEqual(['nueva', 'adviento', 'vieja']));
+});
+
+describe('paraPortada', () => {
+  it('lo que ya está en marcha desde hace días va detrás de lo que llega esta semana', () => {
+    const xs = [
+      { t: 'Mercado', f: rango('2026-12-04', '2027-01-06') },
+      { t: 'Pista', f: rango('2026-12-04', '2027-01-31') },
+      { t: 'Candlelight', f: dia('2026-12-19') },
+      { t: 'Videomapping', f: { sueltas: ['2026-12-12'] } as Fechas },
+      { t: 'Gala', f: rango('2026-12-28', '2027-01-01') },
+    ];
+    expect(paraPortada(xs, (x) => x.f, (x) => x.t, '2026-12-09').map((x) => x.t))
+      .toEqual(['Videomapping', 'Candlelight', 'Gala', 'Mercado', 'Pista']);
+  });
 });

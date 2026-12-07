@@ -4,8 +4,8 @@ import Base from '../layouts/Base.astro';
 import TarjetaNovedad from '../components/TarjetaNovedad.astro';
 import EntradaEvento from '../components/EntradaEvento.astro';
 import BloquePlanifica from '../components/BloquePlanifica.astro';
-import { sitios, guias, viajes, rutaSitio, euros, novedades, eventos } from '../lib/datos';
-import { hoyEnMadrid } from '../lib/agenda';
+import { sitios, guias, viajes, rutaSitio, euros, novedades, eventos, fechasDe } from '../lib/datos';
+import { hoyEnMadrid, paraPortada } from '../lib/agenda';
 
 const [s, g, v] = await Promise.all([sitios(), guias(), viajes()]);
 type Item = { href: string; titulo: string; meta: string; img: ImageMetadata; fecha: Date; etiqueta?: string };
@@ -20,7 +20,7 @@ const ultimoViaje = v[0];
 // La portada se genera con la fecha del build; portada.ts la rehace con la del visitante.
 const hoy = hoyEnMadrid(new Date());
 const lasNovedades = await novedades(hoy);
-const proximos = (await eventos(hoy)).slice(0, 12);
+const proximos = paraPortada(await eventos(hoy), fechasDe, (e) => e.data.titulo, hoy).slice(0, 12);
 ---
 <Base fondo="mostaza" title="Gastrotierrina" description="Dónde comer, planes y viajes en León y su provincia, contados por @gastrotierrina: reseñas con vídeo, mapa y guías.">
   <div class="contenedor">

@@ -54,6 +54,16 @@ export function ordenarPorProximo<T>(xs: T[], fechas: (x: T) => Fechas, titulo: 
     .map((o) => o.x);
 }
 
+/** Para la portada: lo que ya lleva días en marcha (mercados, pistas…) va al final, para que se vea lo que llega. */
+export function paraPortada<T>(xs: T[], fechas: (x: T) => Fechas, titulo: (x: T) => string, hoy: string): T[] {
+  const enMarcha = (x: T) => {
+    const f = fechas(x);
+    return !('sueltas' in f) && f.inicio < hoy;
+  };
+  const orden = ordenarPorProximo(xs, fechas, titulo, hoy);
+  return [...orden.filter((x) => !enMarcha(x)), ...orden.filter(enMarcha)];
+}
+
 export function etiquetaFecha(f: Fechas, hoy: string): { grande: string; peque: string } {
   const dia = (iso: string) => String(Number(iso.slice(8, 10)));
   const mes = (iso: string) => MESES[Number(iso.slice(5, 7)) - 1];

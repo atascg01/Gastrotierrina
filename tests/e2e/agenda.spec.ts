@@ -118,3 +118,11 @@ test('sin scroll horizontal a 360 px', async ({ page }) => {
   await abrir(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('el JSON-LD de un rango ya empezado usa su inicio real', async ({ page }) => {
+  await abrir(page);
+  const j = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+  const pista = j.itemListElement.map((i: any) => i.item).find((e: any) => e.name.includes('Pista'));
+  expect(pista.startDate).toBe('2099-06-01');
+  expect(pista.endDate).toBe('2099-07-31');
+});

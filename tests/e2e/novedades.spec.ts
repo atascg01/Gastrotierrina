@@ -86,3 +86,11 @@ test('sin scroll horizontal a 360 px en la portada nueva', async ({ page }) => {
   await abrir(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('la franja de la semana no se llena con lo que lleva días en marcha', async ({ page }) => {
+  await abrir(page, '/', '2099-06-09T10:00:00+02:00');
+  const visibles = page.locator('[data-esta-semana] [data-evento]:visible');
+  await expect(visibles).toHaveCount(4);
+  await expect(visibles.first()).toContainText('Videomapping');
+  await expect(page.locator('[data-esta-semana] [data-evento]', { hasText: 'Pista de hielo' })).toBeHidden();
+});

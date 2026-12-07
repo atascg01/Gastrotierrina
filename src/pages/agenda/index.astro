@@ -23,7 +23,7 @@ const jsonLd = jsonLdAgenda(
   lista.map((e) => {
     const f = fechasDe(e);
     return {
-      titulo: e.data.titulo, inicio: proximoDia(f, hoy)!, fin: ultimoDia(f), lugar: e.data.lugar,
+      titulo: e.data.titulo, inicio: 'sueltas' in f ? proximoDia(f, hoy)! : f.inicio, fin: ultimoDia(f), lugar: e.data.lugar,
       municipio: e.data.municipio, gratis: e.data.gratis, enlace: e.data.enlace, url,
     };
   }),

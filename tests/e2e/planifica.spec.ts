@@ -105,6 +105,18 @@ test('sin red muestra el mismo error', async ({ page }) => {
   await expect(page.locator('[data-error]')).toContainText('No se ha podido enviar');
 });
 
+test('si Web3Forms no responde, a los 15 s aparece el error y el botón vuelve', async ({ page }) => {
+  await page.clock.install();
+  await page.route(API, () => new Promise(() => {}));
+  await page.goto('/planifica-tu-viaje/');
+  await rellenar(page);
+  await page.getByRole('button', { name: 'Enviar mi viaje' }).click();
+  await expect(page.getByRole('button', { name: 'Enviando…' })).toBeDisabled();
+  await page.clock.runFor(16_000);
+  await expect(page.locator('[data-error]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar mi viaje' })).toBeEnabled();
+});
+
 test('sin JS el form apunta a Web3Forms con redirect a gracias', async ({ page }) => {
   await page.goto('/planifica-tu-viaje/');
   await expect(form(page)).toHaveAttribute('action', API);
@@ -128,6 +140,9 @@ test('privacidad nombra a la responsable, a Web3Forms y el email', async ({ page
   await expect(main).toContainText('Web3Forms');
   await expect(main).toContainText('gastrotierrina@gmail.com');
   await expect(main).toContainText('AEPD');
+  await expect(main).toContainText('Google');
+  await expect(main).toContainText('fuera del Espacio Económico Europeo');
+  await expect(main).not.toContainText('ni los cedo a nadie');
 });
 
 test('los gustos se marcan con el teclado', async ({ page }) => {

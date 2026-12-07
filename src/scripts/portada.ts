@@ -1,4 +1,4 @@
-import { hoyEnMadrid, novedadesOrdenadas } from '../lib/agenda';
+import { hoyEnMadrid, novedadesOrdenadas, paraPortada, type Fechas } from '../lib/agenda';
 import { actualizarEntradas } from './agenda';
 
 /** Reordena las novedades con la fecha del visitante (la fijada caduca sola) y muestra las `max` primeras. */
@@ -20,7 +20,7 @@ export function iniciarPortada() {
   ordenarNovedades(document, hoy, 3);
   const semana = document.querySelector<HTMLElement>('[data-esta-semana]');
   if (!semana) return;
-  const vigentes = actualizarEntradas(semana, hoy);
+  const vigentes = paraPortada(actualizarEntradas(semana, hoy), (el) => JSON.parse(el.dataset.fechas!) as Fechas, (el) => el.querySelector('.titulo')?.textContent ?? '', hoy);
   const lista = semana.querySelector('[data-lista]')!;
   vigentes.forEach((el, i) => {
     lista.append(el);
