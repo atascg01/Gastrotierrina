@@ -12,9 +12,10 @@ interface Props {
   jsonLd?: object;
   canonical?: string;
   fondo?: 'crema' | 'mostaza';
+  noindex?: boolean;
 }
 
-const { title, description, image, jsonLd, canonical, fondo = 'crema' } = Astro.props;
+const { title, description, image, jsonLd, canonical, fondo = 'crema', noindex = false } = Astro.props;
 const site = Astro.site!;
 const canonicalURL = new URL(canonical ?? Astro.url.pathname, site).href;
 let ogImage = new URL('/og-default.jpg', site).href;
@@ -33,6 +34,7 @@ const fullTitle = title === 'Gastrotierrina' ? title : `${title} · Gastrotierri
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -45,7 +47,7 @@ const fullTitle = title === 'Gastrotierrina' ? title : `${title} · Gastrotierri
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />}
     <slot name="head" />
   </head>
   <body class={`fondo-${fondo}`}>

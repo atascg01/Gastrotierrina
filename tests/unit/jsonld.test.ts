@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { jsonLdSitio, jsonLdGuia, jsonLdViaje } from '../../src/lib/jsonld';
+import { jsonLdSitio, jsonLdGuia, jsonLdViaje, jsonLdAgenda, jsonLdNoticia, jsonLdServicio } from '../../src/lib/jsonld';
 
 const sitio = {
   nombre: 'Pangea', seccion: 'comer', zona: 'capital', lugar: 'Centro', tipo: 'Cafetería', precio: 2,
@@ -35,4 +35,31 @@ it('un viaje es un TouristTrip con itinerario', () => {
   const j: any = jsonLdViaje({ destino: 'Oporto', descripcion: 'd', recomendaciones: [{ nombre: 'X', coords: [41, -8] }] } as any, 'u', 'i');
   expect(j['@type']).toBe('TouristTrip');
   expect(j.itinerary.itemListElement[0].item.name).toBe('X');
+});
+
+it('la agenda es un ItemList de Event con fechas, lugar y oferta', () => {
+  const j: any = jsonLdAgenda([
+    { titulo: 'Cena', inicio: '2099-06-23', fin: '2099-06-23', lugar: 'Real Colegiata', municipio: 'León', gratis: false, enlace: 'https://example.com/r', url: 'https://gastrotierrina.com/agenda/' },
+  ]);
+  const ev = j.itemListElement[0].item;
+  expect(j['@type']).toBe('ItemList');
+  expect(ev['@type']).toBe('Event');
+  expect(ev.startDate).toBe('2099-06-23');
+  expect(ev.isAccessibleForFree).toBe(false);
+  expect(ev.location.address.addressLocality).toBe('León');
+  expect(ev.offers.url).toBe('https://example.com/r');
+  expect(ev.eventStatus).toBe('https://schema.org/EventScheduled');
+});
+
+it('una noticia es un BlogPosting', () => {
+  const j: any = jsonLdNoticia({ titulo: 'T', resumen: 'R', fecha: new Date('2026-12-01') }, 'https://x/', 'https://x/i.jpg');
+  expect(j['@type']).toBe('BlogPosting');
+  expect(j.headline).toBe('T');
+  expect(j.datePublished).toBe('2026-12-01T00:00:00.000Z');
+});
+
+it('planifica es un Service de Gastrotierrina', () => {
+  const j: any = jsonLdServicio('https://gastrotierrina.com/planifica-tu-viaje/');
+  expect(j['@type']).toBe('Service');
+  expect(j.areaServed).toEqual(['León', 'Cualquier destino']);
 });

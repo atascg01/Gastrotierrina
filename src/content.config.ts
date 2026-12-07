@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { existeSitio, idDeArchivo } from './lib/ids';
 import { z } from 'astro/zod';
-import { esquemaSitio, esquemaGuia, esquemaViaje } from './lib/esquemas';
+import { esquemaSitio, esquemaGuia, esquemaViaje, esquemaNovedad, esquemaEvento } from './lib/esquemas';
 
 /** Las pruebas construyen la web con tests/fixtures/contenido (GT_CONTENIDO); producción usa src/content. */
 const BASE = process.env.GT_CONTENIDO ?? './src/content';
@@ -22,6 +22,16 @@ const viajes = defineCollection({
   schema: ({ image }) => esquemaViaje({ image, sitioRef: reference('sitios') }),
 });
 
+const novedades = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: `${BASE}/novedades`, generateId: ({ entry }) => idDeArchivo(entry) }),
+  schema: ({ image }) => esquemaNovedad({ image, sitioRef: reference('sitios') }),
+});
+
+const eventos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: `${BASE}/eventos`, generateId: ({ entry }) => idDeArchivo(entry) }),
+  schema: ({ image }) => esquemaEvento({ image, sitioRef: sitioExistente() }),
+});
+
 /** Astro solo avisa de referencias rotas; esto las convierte en error de build. */
 const sitioExistente = () =>
   z
@@ -31,4 +41,4 @@ const sitioExistente = () =>
     })
     .pipe(reference('sitios'));
 
-export const collections = { sitios, guias, viajes };
+export const collections = { sitios, guias, viajes, novedades, eventos };

@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import type { SitioLigero } from './filtros';
+import { hoyEnMadrid, novedadesOrdenadas, ordenarPorProximo, type Fechas } from './agenda';
 
 export type Seccion = 'comer' | 'plan';
 
@@ -50,3 +51,23 @@ export async function sitiosLigeros(seccion: Seccion): Promise<SitioLigero[]> {
 }
 
 export const euros = (n: number) => '€'.repeat(n);
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+export function fechasDe(e: CollectionEntry<'eventos'>): Fechas {
+  const { inicio, fin, fechas } = e.data;
+  if (fechas) return { sueltas: fechas.map(iso) };
+  return { inicio: iso(inicio!), fin: iso(fin ?? inicio!) };
+}
+
+/** Eventos publicados y vigentes, por próximo día. */
+export async function eventos(hoy = hoyEnMadrid(new Date())) {
+  const todos = await getCollection('eventos', publicado);
+  return ordenarPorProximo(todos, fechasDe, (e) => e.data.titulo, hoy);
+}
+
+/** Novedades publicadas: primero las fijadas vigentes, después por fecha. */
+export async function novedades(hoy = hoyEnMadrid(new Date())) {
+  const todas = await getCollection('novedades', publicado);
+  return novedadesOrdenadas(todas, (n) => iso(n.data.fecha), (n) => (n.data.fijadaHasta ? iso(n.data.fijadaHasta) : undefined), hoy);
+}
