@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import MapaPapel from '../../components/MapaPapel.astro';
+import ReelFachada from '../../components/ReelFachada.astro';
+import { viajes, miniatura } from '../../lib/datos';
+import { jsonLdViaje } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  return (await viajes()).map((viaje) => ({ params: { slug: viaje.id }, props: { viaje } }));
+}
+
+const { viaje } = Astro.props;
+const v = viaje.data;
+const { Content } = await render(viaje);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imagen = new URL(await miniatura(v.portada, 1200), Astro.site).href;
+
+const BLOQUES = [
+  { id: 'comer', titulo: 'Dónde comer', color: 'granate' },
+  { id: 'ver', titulo: 'Qué ver', color: 'mostaza' },
+  { id: 'dormir', titulo: 'Dónde dormir', color: 'granate' },
+] as const;
+let n = 0;
+const bloques = BLOQUES.map((b) => ({
+  ...b,
+  recs: v.recomendaciones.filter((r) => r.categoria === b.id).map((r) => ({ ...r, numero: ++n })),
+})).filter((b) => b.recs.length > 0);
+
+const puntos = await Promise.all(
+  bloques.flatMap((b) =>
+    b.recs.map(async (r) => ({
+      id: String(r.numero), coords: r.coords as [number, number], titulo: r.nombre, color: b.color,
+      numero: r.numero, foto: r.foto ? await miniatura(r.foto, 240) : undefined,
+    })),
+  ),
+);
+const anclas = [
+  ...(v.video ? [{ id: 'video', t: 'Vídeo' }] : []),
+  ...bloques.map((b) => ({ id: b.id, t: b.titulo.replace(/^(Dónde|Qué) /, '').replace(/^./, (c) => c.toUpperCase()) })),
+  ...(v.consejos.length ? [{ id: 'consejos', t: 'Consejos' }] : []),
+];
+const mes = v.fecha.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+---
+<Base title={`${v.destino}: qué ver, dónde comer y dormir`} description={v.descripcion} image={v.portada} jsonLd={jsonLdViaje(v, url, imagen)}>
+  <article class="viaje">
+    <header class="portada">
+      <Image src={v.portada} alt="" widths={[600, 1000, 1600]} sizes="100vw" class="foto" loading="eager" fetchpriority="high" />
+      <div class="contenedor txt">
+        <p class="mono">Viajes · {mes} · {v.duracion}</p>
+        <h1 class="titular">{v.destino}</h1>
+      </div>
+    </header>
+    <nav class="anclas" aria-label="Apartados">
+      <div class="contenedor fila">{anclas.map((a, i) => <a class:list={['chip', { 'chip--outline': i > 0 }]} href={`#${a.id}`}>{a.t}</a>)}</div>
+    </nav>
+
+    <div class="contenedor cuerpo">
+      <div class="lado">
+        {v.video && <section id="video"><ReelFachada url={v.video} poster={v.portada} etiqueta="El viaje en un Reel" alto="medio" /></section>}
+        <MapaPapel puntos={puntos} alto={260} etiqueta={`${puntos.length} sitios`} />
+      </div>
+      <div class="principal">
+        <div class="prosa"><Content /></div>
+        {bloques.map((b) => (
+          <section id={b.id} class="bloque">
+            <h2 class="titular">{b.titulo}</h2>
+            {b.recs.map((r) => (
+              <div class="rec">
+                <span class:list={['num', `num--${b.color}`]}>{r.numero}</span>
+                {r.foto ? <Image src={r.foto} alt="" width={160} height={160} class="mini" /> : <span class="mini mini--vacia" />}
+                <div><b>{r.nombre}</b><p>{r.nota}</p></div>
+              </div>
+            ))}
+          </section>
+        ))}
+        {v.consejos.length > 0 && (
+          <section id="consejos" class="consejos">
+            <h2>Consejos</h2>
+            <ul>{v.consejos.map((c) => <li>{c}</li>)}</ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .portada { position: relative; height: min(62vh, 520px); min-height: 320px; }
+  .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(74, 18, 25, .88)); }
+  .txt { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 1; color: var(--crema); }
+  .txt h1 { font-size: clamp(3rem, 14vw, 6.5rem); margin-top: 6px; }
+  .anclas { background: var(--mostaza); position: sticky; top: 0; z-index: 500; }
+  .fila { display: flex; gap: 6px; padding-block: 12px; overflow-x: auto; scrollbar-width: none; }
+  .fila .chip { flex: none; }
+  .cuerpo { display: grid; gap: 18px; padding-top: 16px; }
+  .lado { display: grid; gap: 14px; align-content: start; }
+  section[id] { scroll-margin-top: 70px; }
+  .prosa { font-size: 1.0625rem; }
+  .prosa :global(p + p) { margin-top: .9em; }
+  .bloque { margin-top: 18px; }
+  .bloque h2 { font-size: 1.7rem; margin-bottom: 4px; }
+  .rec { display: grid; grid-template-columns: 28px 78px 1fr; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 .75rem/1 var(--f-mono); border: 2px solid var(--crema); }
+  .num--granate { background: var(--granate); color: var(--crema); }
+  .num--mostaza { background: var(--mostaza); color: var(--granate2); }
+  .mini { width: 78px; height: 78px; object-fit: cover; border-radius: 10px; }
+  .mini--vacia { background: var(--papel); }
+  .rec b { font: 800 1.1rem/1.05 var(--f-titular); letter-spacing: -.02em; }
+  .rec p { font-size: .875rem; color: var(--tinta-suave); margin-top: 3px; }
+  .consejos { margin-top: 22px; background: var(--granate); color: var(--crema); border-radius: var(--radio); padding: 16px; }
+  .consejos h2 { font: 800 1.3rem/1 var(--f-titular); color: var(--mostaza); margin-bottom: 6px; }
+  .consejos ul { padding-left: 1.1em; display: grid; gap: 6px; }
+  @media (min-width: 900px) {
+    .cuerpo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; padding-top: 28px; }
+    .lado { position: sticky; top: 80px; }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import TarjetaViaje from '../../components/TarjetaViaje.astro';
+import { viajes } from '../../lib/datos';
+
+const lista = await viajes();
+---
+<Base fondo="mostaza" title="Viajes" description="Los viajes de @gastrotierrina: dónde comer, qué ver y dónde dormir en cada destino, con vídeo y mapa.">
+  <div class="contenedor">
+    <h1 class="titular cab">Viajes <em>y escapadas</em></h1>
+    <p class="entradilla">Cada sitio al que hemos ido, con nuestro vídeo y todo lo que recomendaríamos.</p>
+    <div class="rejilla">{lista.map((v) => <TarjetaViaje viaje={v} />)}</div>
+  </div>
+</Base>
+
+<style>
+  .cab { font-size: clamp(2.8rem, 13vw, 5.5rem); padding-top: 4px; }
+  .entradilla { margin: 10px 0 18px; font-size: 1.0625rem; }
+  .rejilla { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+</style>
