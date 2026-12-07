@@ -6,5 +6,5 @@ export default defineConfig({
   site: 'https://gastrotierrina.com',
   trailingSlash: 'always',
   output: 'static',
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') && !page.includes('/gracias/') })],
 });

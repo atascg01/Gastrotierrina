@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import logo from '../../assets/logo.png';
+import { jsonLdServicio } from '../../lib/jsonld';
+
+const clave = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const url = new URL('/planifica-tu-viaje/', Astro.site).href;
+const GUSTOS = ['Comer bien', 'Cultura', 'Naturaleza', 'Con niños', 'Fiesta', 'Relax', 'Escapada romántica'];
+---
+<Base
+  title="Te ayudo a planificar tu viaje"
+  description="Graduada en Turismo: te ayudo a planificar tu viaje a León o a cualquier destino según tus gustos. Cuéntame tu viaje."
+  jsonLd={jsonLdServicio(url)}
+>
+  <section class="cabecera">
+    <div class="contenedor">
+      <h1 class="titular">Te ayudo a planificar <em>tu viaje</em></h1>
+      <p class="intro">Soy graduada en Turismo y me encanta organizar viajes. Cuéntame qué te gusta y te preparo un plan a tu medida, tanto si vienes a León como si te vas de vacaciones.</p>
+      <div class="yo">
+        <Image src={logo} alt="Logo de Gastrotierrina" width={64} height={64} class="avatar" />
+        <p><b>Gastrotierrina</b><br />Graduada en Turismo · Foodie leonesa</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="contenedor cuerpo">
+    {clave ? (
+      <>
+        <form data-planifica method="POST" action="https://api.web3forms.com/submit">
+          <input type="hidden" name="access_key" value={clave} />
+          <input type="hidden" name="subject" value="Nueva solicitud de viaje" />
+          <input type="hidden" name="from_name" value="Web Gastrotierrina" />
+          <input type="hidden" name="replyto" value="" />
+          <input type="hidden" name="redirect" value="https://gastrotierrina.com/planifica-tu-viaje/gracias/" />
+          <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <fieldset class="campo">
+            <legend>¿A dónde vas?</legend>
+            <div class="seg">
+              <label><input type="radio" name="tipo" value="leon" checked /><span>Vengo a León</span></label>
+              <label><input type="radio" name="tipo" value="fuera" /><span>Me voy de viaje</span></label>
+            </div>
+          </fieldset>
+
+          <div class="campo" data-campo-destino hidden>
+            <label for="f-destino">Destino</label>
+            <input id="f-destino" name="destino" type="text" maxlength="120" placeholder="Oporto, Asturias, Japón…" />
+          </div>
+
+          <div class="fila">
+            <div class="campo"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" /></div>
+            <div class="campo"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="120" autocomplete="email" /></div>
+          </div>
+          <div class="fila">
+            <div class="campo"><label for="f-fechas">Fechas aproximadas</label><input id="f-fechas" name="fechas" type="text" maxlength="80" placeholder="Puente de mayo" /></div>
+            <div class="campo"><label for="f-personas">Personas</label><input id="f-personas" name="personas" type="number" min="1" max="20" inputmode="numeric" /></div>
+          </div>
+
+          <fieldset class="campo">
+            <legend>¿Qué os gusta?</legend>
+            <div class="gustos">
+              {GUSTOS.map((g) => <label class="gusto"><input type="checkbox" name="gustos" value={g} /><span>{g}</span></label>)}
+            </div>
+          </fieldset>
+
+          <div class="campo"><label for="f-presupuesto">Presupuesto orientativo</label><input id="f-presupuesto" name="presupuesto" type="text" maxlength="80" /></div>
+          <div class="campo"><label for="f-mensaje">Cuéntame más</label><textarea id="f-mensaje" name="mensaje" rows="4" maxlength="2000"></textarea></div>
+
+          <label class="ok">
+            <input type="checkbox" name="privacidad" value="Acepta" required />
+            <span>He leído la <a href="/privacidad/">política de privacidad</a> y acepto que Gastrotierrina use mis datos para responder a mi solicitud.</span>
+          </label>
+
+          <p class="aviso error" data-error role="alert" hidden>No se ha podido enviar. Escríbeme a <a href="mailto:gastrotierrina@gmail.com">gastrotierrina@gmail.com</a></p>
+          <button type="submit" class="enviar">Enviar mi viaje</button>
+        </form>
+        <p class="aviso ok-msg" data-ok role="status" tabindex="-1" hidden></p>
+      </>
+    ) : (
+      <p class="aviso" data-sin-formulario>Escríbeme a <a href="mailto:gastrotierrina@gmail.com">gastrotierrina@gmail.com</a> y cuéntame tu viaje.</p>
+    )}
+  </div>
+</Base>
+
+<script>
+  import { iniciarPlanifica } from '../../scripts/planifica';
+  iniciarPlanifica();
+</script>
+
+<style>
+  .cabecera { background: var(--granate); color: var(--crema); padding-block: 14px 26px; }
+  h1 { font-size: clamp(2.6rem, 12vw, 5rem); color: var(--crema); }
+  h1 em { color: var(--mostaza) !important; }
+  .intro { color: #ead9c4; max-width: 56ch; margin-top: 12px; font-size: 1.0625rem; }
+  .yo { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: #ead9c4; font-size: 0.85rem; }
+  .yo b { font: 800 1rem/1 var(--f-titular); color: var(--crema); }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--crema); border: 2px solid var(--mostaza); }
+  .cuerpo { max-width: 720px; padding-top: 22px; }
+  form { display: grid; gap: 14px; }
+  .campo { display: grid; gap: 6px; border: 0; min-width: 0; }
+  .campo[hidden] { display: none; }
+  label, legend { font-weight: 700; font-size: 0.875rem; padding: 0; }
+  input[type='text'], input[type='email'], input[type='number'], textarea {
+    width: 100%; font: inherit; color: var(--granate2); background: #fff8ec; border: 2px solid var(--granate2); border-radius: 8px; padding: 9px 11px;
+  }
+  textarea { resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 1px; }
+  .fila { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--granate2); border-radius: 999px; overflow: hidden; }
+  .seg label, .gusto { position: relative; cursor: pointer; }
+  .seg input, .gusto input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .seg span { display: block; text-align: center; padding: 10px 6px; font-size: 0.875rem; }
+  .seg input:checked + span { background: var(--granate2); color: var(--crema); }
+  .seg input:focus-visible + span, .gusto input:focus-visible + span { outline: 3px solid var(--mostaza); outline-offset: -3px; }
+  .gustos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gusto span { display: block; font-weight: 600; font-size: 0.8125rem; padding: 6px 12px; border: 2px solid var(--granate2); border-radius: 999px; }
+  .gusto input:checked + span { background: var(--mostaza); border-color: var(--mostaza); }
+  .ok { display: flex; gap: 9px; align-items: flex-start; font-weight: 400; font-size: 0.82rem; color: var(--tinta-suave); }
+  .ok input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--granate); }
+  .enviar { font: 700 1rem/1 var(--f-texto); background: var(--granate); color: var(--crema); border: 0; border-radius: 999px; padding: 14px; cursor: pointer; }
+  .enviar:disabled { opacity: 0.7; cursor: progress; }
+  .enviar:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+  .aviso { font-weight: 600; padding: 14px 16px; border-radius: 12px; background: var(--crema); }
+  .aviso[hidden] { display: none; }
+  .error { background: #f6d9d4; color: var(--granate2); }
+  .ok-msg { background: var(--mostaza); color: var(--granate2); font-size: 1.05rem; }
+  @media (min-width: 640px) { .fila { grid-template-columns: 1fr 1fr; } }
+</style>
