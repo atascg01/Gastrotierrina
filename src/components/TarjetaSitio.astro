@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { rutaSitio, euros } from '../lib/datos';
+
+interface Props { sitio: CollectionEntry<'sitios'>; numero?: number }
+const { sitio, numero } = Astro.props;
+const d = sitio.data;
+---
+<a class="card tarjeta" href={rutaSitio(sitio)} data-sitio={sitio.id}>
+  <span class="tag-precio precio" aria-label={`Precio ${d.precio} de 4`}>{euros(d.precio)}</span>
+  {numero && <span class="numero" aria-hidden="true">{numero}</span>}
+  <Image src={d.portada} alt="" widths={[240, 400, 600]} sizes="(min-width: 900px) 260px, 50vw" class="foto" />
+  <div class="pie">
+    <h3>{d.nombre}</h3>
+    <p>{d.lugar} · {d.tipo}</p>
+    {d.volveriamos && <span class="stamp">Volveríamos</span>}
+  </div>
+</a>
+
+<style>
+  .tarjeta { display: flex; flex-direction: column; transition: transform .15s; }
+  .tarjeta:hover { transform: translateY(-2px); }
+  .foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .precio { position: absolute; top: 9px; left: 9px; z-index: 1; }
+  .numero {
+    position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--granate); color: var(--crema);
+    font: 500 0.75rem/1 var(--f-mono); border: 2px solid var(--crema);
+  }
+  .pie { padding: 8px 10px 12px; display: grid; gap: 2px; justify-items: start; }
+  h3 { font: 800 1.05rem/1.05 var(--f-titular); letter-spacing: -0.02em; }
+  p { font-size: 0.75rem; line-height: 1.3; color: var(--tinta-suave); }
+  .stamp { margin-top: 5px; }
+</style>

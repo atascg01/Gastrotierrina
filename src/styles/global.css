@@ -6,6 +6,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--crema);
@@ -66,3 +67,7 @@ a { color: inherit; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+body.fondo-mostaza { background: var(--mostaza); }
+body.fondo-mostaza .titular em { color: var(--crema); }
+body.fondo-crema .titular em { color: var(--granate); }

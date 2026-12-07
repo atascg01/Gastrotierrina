@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeccionListado from '../../components/SeccionListado.astro';
+import { guias } from '../../lib/datos';
+
+const lasGuias = await guias('plan');
+---
+<Base fondo="mostaza" title="Planes en León" description="Planes en León capital y provincia: qué hacer, adónde ir y escapadas, probados por @gastrotierrina.">
+  <div class="contenedor">
+    <h1 class="titular cabecera-seccion">Planes <em>en León</em></h1>
+    <SeccionListado seccion="plan" guias={lasGuias} />
+  </div>
+</Base>
+
+<style>
+  .cabecera-seccion { font-size: clamp(2.8rem, 13vw, 5.5rem); padding-top: 4px; }
+</style>

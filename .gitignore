@@ -10,3 +10,4 @@ playwright-report/
 .lighthouseci/
 capturas/
 import/
+*.tmp.mjs

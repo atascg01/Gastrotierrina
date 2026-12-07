@@ -1,0 +1,67 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import MapaPapel from './MapaPapel.astro';
+import Filtros from './Filtros.astro';
+import TarjetaSitio from './TarjetaSitio.astro';
+import TarjetaGuia from './TarjetaGuia.astro';
+import { sitios, sitiosLigeros, rutaSitio, type Seccion } from '../lib/datos';
+
+interface Props { seccion: Seccion; guias: CollectionEntry<'guias'>[] }
+const { seccion, guias } = Astro.props;
+const lista = await sitios(seccion);
+const ligeros = await sitiosLigeros(seccion);
+const puntos = ligeros.map((s) => ({
+  id: s.slug,
+  coords: s.coords,
+  titulo: s.nombre,
+  href: rutaSitio(lista.find((x) => x.id === s.slug)!),
+  foto: s.portada,
+  color: (s.volveriamos ? 'granate' : 'mostaza') as 'granate' | 'mostaza',
+}));
+// Las polaroids son para los "Volveríamos": se ordenan primero.
+puntos.sort((a, b) => Number(b.color === 'granate') - Number(a.color === 'granate'));
+---
+<div class="seccion" data-seccion={seccion}>
+  <script type="application/json" data-sitios set:html={JSON.stringify(ligeros)} />
+  <Filtros sitios={ligeros} />
+
+  {guias.length > 0 && (
+    <section class="guias" aria-labelledby="t-guias">
+      <h2 id="t-guias" class="mono">Guías</h2>
+      <div class="guias-fila">{guias.map((g) => <TarjetaGuia guia={g} />)}</div>
+    </section>
+  )}
+
+  <div class="cuerpo">
+    <MapaPapel puntos={puntos} polaroids={2} etiqueta={`${lista.length} sitios`} class="mapa" />
+    <div class="lista-sitios">
+      <p class="vacio" data-vacio hidden>
+        No hay sitios con estos filtros.
+        <button type="button" class="chip" data-quitar>Quitar filtros</button>
+      </p>
+      <div class="rejilla">
+        {lista.map((s) => <TarjetaSitio sitio={s} />)}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { iniciarSeccion } from '../scripts/seccion';
+  iniciarSeccion();
+</script>
+
+<style>
+  .guias { margin-bottom: 16px; }
+  .guias h2 { color: var(--granate); margin-bottom: 6px; }
+  .guias-fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .cuerpo { display: grid; gap: 14px; }
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .vacio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600; padding: 18px; background: var(--crema); border-radius: 14px; }
+  .vacio[hidden] { display: none; }
+  @media (min-width: 900px) {
+    .cuerpo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 24px; }
+    .cuerpo :global(.mapa) { position: sticky; top: 16px; height: calc(100vh - 32px); max-height: 720px; }
+    .rejilla { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  }
+</style>

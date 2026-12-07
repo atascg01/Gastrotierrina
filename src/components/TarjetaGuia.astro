@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { guia: CollectionEntry<'guias'> }
+const { guia } = Astro.props;
+---
+<a class="guia" href={`/guias/${guia.id}/`}>
+  <Image src={guia.data.portada} alt="" width={160} height={200} class="foto" />
+  <span class="txt">
+    <span class="mono">Guía · {guia.data.sitios.length} sitios</span>
+    <b>{guia.data.titulo}</b>
+  </span>
+</a>
+
+<style>
+  .guia {
+    display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; text-decoration: none;
+    background: var(--granate); color: var(--crema); border-radius: 14px; padding: 10px;
+  }
+  .foto { width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+  .txt { display: grid; gap: 4px; }
+  .mono { opacity: .8; }
+  b { font: 800 1.15rem/1 var(--f-titular); letter-spacing: -0.03em; text-transform: uppercase; }
+</style>

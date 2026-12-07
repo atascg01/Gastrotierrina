@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeccionListado from '../../components/SeccionListado.astro';
+import { guias } from '../../lib/datos';
+
+const lasGuias = await guias('comer');
+---
+<Base fondo="mostaza" title="Dónde comer en León" description="Dónde comer en León capital y provincia: restaurantes, cafeterías y bares probados por @gastrotierrina, con mapa y filtros.">
+  <div class="contenedor">
+    <h1 class="titular cabecera-seccion">Dónde comer <em>en León</em></h1>
+    <SeccionListado seccion="comer" guias={lasGuias} />
+  </div>
+</Base>
+
+<style>
+  .cabecera-seccion { font-size: clamp(2.8rem, 13vw, 5.5rem); padding-top: 4px; }
+</style>

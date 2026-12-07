@@ -11,9 +11,10 @@ interface Props {
   image?: ImageMetadata | string;
   jsonLd?: object;
   canonical?: string;
+  fondo?: 'crema' | 'mostaza';
 }
 
-const { title, description, image, jsonLd, canonical } = Astro.props;
+const { title, description, image, jsonLd, canonical, fondo = 'crema' } = Astro.props;
 const site = Astro.site!;
 const canonicalURL = new URL(canonical ?? Astro.url.pathname, site).href;
 let ogImage = new URL('/og-default.jpg', site).href;
@@ -46,7 +47,7 @@ const fullTitle = title === 'Gastrotierrina' ? title : `${title} · Gastrotierri
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>
-  <body>
+  <body class={`fondo-${fondo}`}>
     <a class="visually-hidden" href="#contenido">Saltar al contenido</a>
     <Header />
     <main id="contenido">

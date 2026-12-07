@@ -1,0 +1,47 @@
+---
+import { opciones, type SitioLigero } from '../lib/filtros';
+import { euros } from '../lib/datos';
+
+interface Props { sitios: SitioLigero[] }
+const { sitios } = Astro.props;
+const o = opciones(sitios, {});
+const hayProvincia = sitios.some((s) => s.zona === 'provincia');
+const hayCapital = sitios.some((s) => s.zona === 'capital');
+---
+<div class="filtros" data-filtros>
+  <div class="fila" role="group" aria-label="Zona">
+    <button type="button" class="chip" data-f="zona" data-v="">Todo</button>
+    {hayCapital && <button type="button" class="chip chip--outline" data-f="zona" data-v="capital">León capital</button>}
+    {hayProvincia && <button type="button" class="chip chip--outline" data-f="zona" data-v="provincia">Provincia</button>}
+    <label class="lugar">
+      <span class="visually-hidden">Barrio o pueblo</span>
+      <select data-f="lugar">
+        <option value="">Barrio o pueblo</option>
+        {o.lugares.map((l) => <option value={l}>{l}</option>)}
+      </select>
+    </label>
+  </div>
+  {o.tipos.length > 1 && (
+    <div class="fila" role="group" aria-label="Tipo">
+      {o.tipos.map((t) => <button type="button" class="chip chip--outline" data-f="tipo" data-v={t}>{t}</button>)}
+    </div>
+  )}
+  {o.precios.length > 1 && (
+    <div class="fila" role="group" aria-label="Precio">
+      {o.precios.map((p) => <button type="button" class="chip chip--outline" data-f="precio" data-v={p} aria-label={`Precio ${p} de 4`}>{euros(p)}</button>)}
+    </div>
+  )}
+</div>
+
+<style>
+  .filtros { display: grid; gap: 8px; margin-block: 14px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fila + .fila { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .fila :global(.chip) { flex: none; }
+  @media (min-width: 900px) { .fila + .fila { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } }
+  select {
+    font: 500 0.8125rem/1 var(--f-texto); color: var(--granate2); background: transparent;
+    border: 2px solid var(--granate2); border-radius: 999px; padding: 0.4em 0.9em; max-width: 100%;
+  }
+  [hidden] { display: none !important; }
+</style>
