@@ -1,0 +1,35 @@
+---
+const enlaces = [
+  { href: '/donde-comer/', texto: 'Dónde comer' },
+  { href: '/planes/', texto: 'Planes' },
+  { href: '/viajes/', texto: 'Viajes' },
+];
+const actual = Astro.url.pathname;
+---
+<header class="cabecera">
+  <div class="contenedor barra">
+    <a class="logo" href="/">gastrotierrina</a>
+    <nav aria-label="Secciones">
+      <ul>
+        {enlaces.map((e) => (
+          <li><a href={e.href} aria-current={actual.startsWith(e.href) ? 'page' : undefined}>{e.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .cabecera { background: var(--mostaza); color: var(--granate2); }
+  .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-block: 14px; }
+  .logo { font: 800 1.35rem/1 var(--f-titular); letter-spacing: -0.03em; text-decoration: none; }
+  ul { list-style: none; padding: 0; display: flex; gap: 14px; }
+  nav a { font: 700 0.875rem/1 var(--f-texto); text-decoration: none; padding-block: 6px; border-bottom: 2.5px solid transparent; }
+  nav a:hover, nav a[aria-current='page'] { border-bottom-color: var(--granate2); }
+  @media (min-width: 900px) {
+    .barra { padding-block: 18px; }
+    .logo { font-size: 1.6rem; }
+    ul { gap: 26px; }
+    nav a { font-size: 1rem; }
+  }
+</style>

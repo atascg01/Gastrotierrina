@@ -1,0 +1,68 @@
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--crema);
+  color: var(--granate2);
+  font-family: var(--f-texto);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--granate); outline-offset: 2px; }
+
+.contenedor { width: 100%; max-width: var(--ancho); margin-inline: auto; padding-inline: var(--gutter); }
+
+.titular {
+  font-family: var(--f-titular);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  hyphens: auto;
+}
+.titular em { font-style: normal; color: var(--crema); }
+
+.chip {
+  display: inline-flex; align-items: center;
+  font: 500 0.8125rem/1 var(--f-texto);
+  padding: 0.45em 0.85em; border-radius: 999px;
+  background: var(--granate); color: var(--crema);
+  border: 2px solid var(--granate); text-decoration: none; cursor: pointer;
+}
+.chip--outline { background: transparent; color: var(--granate2); border-color: var(--granate2); }
+
+.stamp {
+  display: inline-block;
+  font: 500 0.6875rem/1.3 var(--f-mono); letter-spacing: 0.03em; text-transform: uppercase;
+  border: 1.5px solid var(--granate); color: var(--granate);
+  padding: 2px 7px; border-radius: 3px; transform: rotate(-3deg);
+}
+
+.tag-precio {
+  display: inline-block;
+  background: var(--mostaza); color: var(--granate2);
+  font: 800 0.75rem/1 var(--f-titular);
+  padding: 4px 8px; border-radius: 5px; transform: rotate(-4deg);
+}
+
+.card {
+  background: var(--crema); color: var(--granate2);
+  border-radius: 14px; overflow: hidden; position: relative;
+  text-decoration: none; display: block;
+}
+
+.mono { font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}

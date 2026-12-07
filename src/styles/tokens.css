@@ -1,0 +1,17 @@
+:root {
+  --mostaza: #d6a13a;
+  --crema: #f3eada;
+  --granate: #6e1f28;
+  --granate2: #4a1219;
+  --papel: #efe4cf;
+  --tinta-suave: #6b5249;
+  --linea: #dccbb0;
+
+  --f-titular: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --f-texto: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, monospace;
+
+  --radio: 16px;
+  --gutter: 16px;
+  --ancho: 1200px;
+}
